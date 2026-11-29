@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook workspace lock recovery result data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dryRun",
+    "taskId",
+    "lockId",
+    "owner",
+    "note",
+    "removed"
+  ],
+  "properties": {
+    "dryRun": {
+      "type": "boolean"
+    },
+    "taskId": {
+      "type": "string"
+    },
+    "lockId": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "taskId",
+        "pid",
+        "createdAt",
+        "runId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "runId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "removed": {
+      "type": "boolean"
+    }
+  }
+}

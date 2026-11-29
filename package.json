@@ -1,0 +1,80 @@
+{
+  "name": "@reunion-labs/chora",
+  "version": "0.1.0",
+  "description": "Agent-first CLI core for isolated multi-repo task workspaces, with a plugin API.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reunion-labs/chora.git"
+  },
+  "homepage": "https://github.com/reunion-labs/chora#readme",
+  "bugs": {
+    "url": "https://github.com/reunion-labs/chora/issues"
+  },
+  "bin": {
+    "chora": "dist/launcher.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./plugin": {
+      "types": "./dist/plugin-api.d.ts",
+      "default": "./dist/plugin-api.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/",
+    "docs/json-schemas/",
+    "scripts/postinstall.mjs",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "changelog:check": "node scripts/check-changelog.mjs",
+    "docs:check": "node scripts/rename.mjs --check && node scripts/docs-check.mjs",
+    "name:check": "node scripts/rename.mjs --check",
+    "skill:check": "node scripts/validate-skill.mjs",
+    "sync:skill-version": "node scripts/sync-skill-version.mjs",
+    "version": "pnpm sync:skill-version && pnpm changelog:check && git add skills CHANGELOG.md",
+    "prepack": "pnpm build && node -e \"require('node:fs').chmodSync('dist/index.js', 0o755);require('node:fs').chmodSync('dist/launcher.js', 0o755)\"",
+    "postinstall": "node scripts/postinstall.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "validate": "pnpm typecheck && pnpm docs:check && pnpm skill:check && pnpm changelog:check && pnpm test && pnpm test:coverage && pnpm build",
+    "dev": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "jsonc-parser": "3.3.1",
+    "semver": "7.8.2",
+    "skills": "1.4.4",
+    "yaml": "^2.6.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/semver": "7.7.1",
+    "@vitest/coverage-v8": "2.1.9",
+    "ajv": "8.17.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.33.2"
+}

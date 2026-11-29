@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraPluginsListResult",
+  "description": "Result envelope of `plugins list --json`. Bundled plugins come first (distribution order), then plugins.yaml entries in file order. A failed entry carries the CONFIG_ERROR that fail-closed commands report; `name` is then the plugin name when known, else the module spec, `plugins.yaml` for an invalid file, or `bundled[<index>]`.",
+  "type": "object",
+  "required": ["ok", "command", "data"],
+  "properties": {
+    "ok": { "const": true },
+    "command": { "const": "plugins list" },
+    "data": {
+      "type": "object",
+      "required": ["apiVersion", "core", "distribution", "plugins"],
+      "properties": {
+        "apiVersion": { "type": "integer", "description": "Plugin API version this core supports." },
+        "core": { "$ref": "#/$defs/package" },
+        "distribution": { "$ref": "#/$defs/package" },
+        "plugins": { "type": "array", "items": { "$ref": "#/$defs/plugin" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "package": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "plugin": {
+      "type": "object",
+      "required": ["name", "version", "apiVersion", "source", "module", "status", "provides", "error"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": ["string", "null"], "description": "null when the plugin failed before its version was known." },
+        "apiVersion": { "type": ["integer", "null"] },
+        "source": { "enum": ["bundled", "config"] },
+        "module": { "type": ["string", "null"], "description": "Package name or absolute path from plugins.yaml; null for bundled plugins; the file path for an invalid plugins.yaml." },
+        "status": { "enum": ["loaded", "failed"] },
+        "provides": {
+          "type": "object",
+          "required": ["profile"],
+          "properties": {
+            "profile": { "type": "boolean" },
+            "terminalLaunchers": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Terminal launcher ids the plugin provides, in launcher order; empty for a failed plugin. Always present in the output; optional here so earlier consumers' documents stay valid." },
+            "checkoutProviders": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Checkout types the plugin provides, in provider order; empty for a failed plugin. Always present in the output; optional here so earlier consumers' documents stay valid." }
+          },
+          "description": "Extension points the plugin supplies. Later core versions add members here (additive).",
+          "additionalProperties": true
+        },
+        "error": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["code", "message", "details"],
+              "properties": {
+                "code": { "const": "CONFIG_ERROR" },
+                "message": { "type": "string" },
+                "details": {
+                  "type": "object",
+                  "required": ["plugin", "module", "reason"],
+                  "properties": {
+                    "plugin": { "type": ["string", "null"] },
+                    "module": { "type": ["string", "null"] },
+                    "reason": { "enum": ["not-found", "invalid-export", "duplicate", "incompatible-api", "incompatible-core", "profile-not-bundled", "invalid-config"] }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "loaded" } } }, "then": { "properties": { "error": { "type": "null" } } }, "else": { "properties": { "error": { "type": "object" } } } }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

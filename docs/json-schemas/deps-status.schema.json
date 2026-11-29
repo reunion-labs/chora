@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Removed dependency API error",
+  "description": "The removed deps commands fail explicitly with DEPS_REMOVED; stored dependency records are not current readiness.",
+  "type": "object",
+  "properties": {
+    "ok": {
+      "const": false
+    },
+    "command": {
+      "enum": [
+        "deps status",
+        "deps wait",
+        "deps retry",
+        "deps run"
+      ]
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "const": "DEPS_REMOVED"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "details": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "hint"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "ok",
+    "command",
+    "error"
+  ],
+  "additionalProperties": false
+}

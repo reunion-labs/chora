@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraStatusCommandResult",
+  "description": "Status reports persisted repository paths and current Git/workspace state. Hook attempts are queried separately via hooks status, including after logical destruction; no dependency readiness is inferred.",
+  "type": "object",
+  "required": ["ok", "command", "data"],
+  "properties": {
+    "ok": { "const": true },
+    "command": { "const": "status" },
+    "data": {
+      "type": "object",
+      "required": ["task", "repos"],
+      "properties": {
+        "task": {
+          "type": "object",
+          "required": ["id", "slug", "workspace_name", "created_at"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "slug": { "type": "string", "minLength": 1 },
+            "workspace_name": { "type": ["string", "null"], "minLength": 1 },
+            "created_at": { "type": "string", "minLength": 1 },
+            "personal_prompt": {
+              "type": ["string", "null"],
+              "description": "Workspace personal prompt snapshotted at task creation (may be absent for older tasks)."
+            },
+            "parent_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Present only on child tasks: the id of the parent task."
+            }
+          },
+          "additionalProperties": false
+        },
+        "repos": {
+          "type": "object",
+          "description": "Repo name to status entry. An empty object (repoCount 0) is the normal status of a formal repository-free task created with start without a repository selection (or --no-repos), or left after remove-repo removed the last repository; such a task has no repos/ directory or mirrors.",
+          "propertyNames": {
+            "pattern": "^(?!\\.\\.?$)[A-Za-z0-9._-]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["path", "logicalPath", "branch", "head", "dirty", "origin", "source", "materialization", "sourceBranch", "checkout", "businesses", "runtime", "lastFetch"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "logicalPath": {
+                "type": "string",
+                "pattern": "^repos/(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[.]|/|$))(?![^/]*[.](?:/|$))(?![.][.]?(?:$|/))[A-Za-z0-9._-]+(?:/(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[.]|/|$))(?![^/]*[.](?:/|$))(?![.][.]?(?:$|/))[A-Za-z0-9._-]+)*$"
+              },
+              "branch": { "type": "string" },
+              "head": { "type": "string" },
+              "dirty": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "origin": { "type": ["string", "null"] },
+              "source": {
+                "type": "object",
+                "required": ["canonical", "value", "type", "preference", "git_url", "local_path"],
+                "properties": {
+                  "canonical": { "type": "string", "minLength": 1 },
+                  "value": { "type": "string", "minLength": 1 },
+                  "type": { "enum": ["local_path", "git_url"] },
+                  "preference": { "enum": ["local-first", "git-url-first"] },
+                  "git_url": { "type": ["string", "null"] },
+                  "local_path": { "type": ["string", "null"] }
+                },
+                "additionalProperties": false
+              },
+              "materialization": { "type": "string", "minLength": 1, "description": "`worktree` or `dangerously-cursor-source`, or the materialization type of a checkout provider." },
+              "sourceBranch": {
+                "anyOf": [
+                  { "type": "null" },
+                  { "$ref": "#/$defs/sourceBranchStatus" }
+                ]
+              },
+              "checkout": { "$ref": "business-registry.schema.json#/$defs/checkout" },
+              "businesses": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "runtime": {
+                "type": "object",
+                "description": "Every repo records an explicit materialization type. Repos of a checkout provider also include that provider's checkout type and runtime data."
+              },
+              "lastFetch": {
+                "type": "object",
+                "required": ["last_at", "last_status"],
+                "properties": {
+                  "last_at": { "type": ["string", "null"] },
+                  "last_status": { "type": "string" }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": {
+              "description": "Runtime section of a checkout provider, stored at that provider's runtimeKey: the provider's plan for a repo of that checkout type, null for the others. Present only when that provider's plugin is loaded.",
+              "anyOf": [{ "type": "null" }, { "type": "object" }]
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "loggedAt": { "type": "string" },
+    "logDir": { "type": "string" }
+  },
+  "$defs": {
+    "sourceBranchStatus": {
+      "type": "object",
+      "required": [
+        "repo",
+        "status",
+        "reason",
+        "message",
+        "localPath",
+        "currentBranch",
+        "taskBranch",
+        "baseRef",
+        "baseRefResolvedSha",
+        "dirty"
+      ],
+      "properties": {
+        "repo": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["switched", "skipped", "pending"] },
+        "reason": { "type": ["string", "null"] },
+        "message": { "type": "string", "minLength": 1 },
+        "localPath": { "type": ["string", "null"] },
+        "currentBranch": { "type": ["string", "null"] },
+        "taskBranch": { "type": "string", "minLength": 1 },
+        "baseRef": { "type": "string", "minLength": 1 },
+        "baseRefResolvedSha": { "type": ["string", "null"] },
+        "dirty": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

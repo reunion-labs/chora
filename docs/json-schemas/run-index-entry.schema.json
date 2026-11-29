@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraRunIndexEntry",
+  "description": "One line of <task>/context/runs/index.jsonl, appended each time a task-scoped command that changes the task writes its command log. Lines are in write order; read-only commands and --log-dir destinations add no line.",
+  "type": "object",
+  "required": ["loggedAt", "command", "ok", "error", "dir"],
+  "properties": {
+    "loggedAt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO 8601 timestamp; equals loggedAt in the run's command-result.json."
+    },
+    "command": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Command name as in the envelope, for example start, add-repo, end."
+    },
+    "ok": { "type": "boolean" },
+    "error": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "minLength": 1 },
+            "message": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "dir": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Run directory name relative to context/runs/, for example chora-start-1790000000000. It holds command-result.json."
+    }
+  },
+  "additionalProperties": false
+}

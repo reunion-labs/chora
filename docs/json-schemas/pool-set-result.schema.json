@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chora pool set result data",
+  "description": "`pool set`: the repo's pool configuration after the change.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "repo",
+    "configPath",
+    "pool",
+    "fillDispatched"
+  ],
+  "properties": {
+    "repo": {
+      "type": "string"
+    },
+    "configPath": {
+      "type": "string"
+    },
+    "pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo",
+        "depth",
+        "baseRef",
+        "maxBytes",
+        "maxDriftPercent"
+      ],
+      "properties": {
+        "repo": {
+          "type": "string"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "baseRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The followed ref: pool.yaml base_ref, else the registry base_ref, else main."
+        },
+        "maxBytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "maxDriftPercent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    },
+    "fillDispatched": {
+      "type": "boolean",
+      "description": "True when this command started a background worker."
+    }
+  }
+}

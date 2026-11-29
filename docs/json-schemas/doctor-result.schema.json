@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraDoctorResult",
+  "description": "Doctor reports workspace/Git health and repairability. Operational health does not assert Hook success or dependency readiness; inspect durable Hook runs with hooks status.",
+  "$defs": {
+    "check": {
+      "type": "object",
+      "required": ["check", "ok", "state", "category"],
+      "properties": {
+        "check": { "type": "string", "minLength": 1 },
+        "ok": { "type": "boolean" },
+        "state": { "enum": ["pass", "drift", "repairable", "error"] },
+        "category": { "type": "string", "minLength": 1, "description": "The area a check belongs to. The category `plugins` covers plugin findings: the `plugin:<name>` checks (a failed bundled plugin or any configured plugin) and the `checkout-provider` check of a repo whose checkout type has no loaded provider. The checks a checkout provider contributes use the category that provider declares." },
+        "repo": { "type": "string", "minLength": 1 },
+        "expected": {},
+        "actual": {},
+        "repairAction": {
+          "type": "object",
+          "required": ["type", "check"],
+          "properties": {
+            "type": { "enum": ["write-generated-file", "set-origin", "set-hooks-path"] },
+            "check": { "type": "string", "minLength": 1 },
+            "repo": { "type": "string", "minLength": 1 },
+            "file": { "type": "string", "minLength": 1 },
+            "value": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "assessment": {
+      "type": "object",
+      "required": ["ok", "health", "operational", "summary", "task", "checks"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "health": { "enum": ["healthy", "degraded", "unhealthy"] },
+        "operational": { "type": "boolean" },
+        "summary": {
+          "type": "object",
+          "required": ["pass", "drift", "repairable", "error"],
+          "properties": {
+            "pass": { "type": "integer", "minimum": 0 },
+            "drift": { "type": "integer", "minimum": 0 },
+            "repairable": { "type": "integer", "minimum": 0 },
+            "error": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "task": {
+          "type": ["object", "null"],
+          "description": "Manifest task identity (id, slug, workspace_name, created_at, and when present the personal_prompt snapshot and a child task's parent_id), or null when the manifest is unreadable."
+        },
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/check" }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "allOf": [{ "$ref": "#/$defs/assessment" }],
+  "dependentRequired": {
+    "repair": ["before", "after"],
+    "before": ["repair", "after"],
+    "after": ["repair", "before"]
+  },
+  "properties": {
+    "before": { "$ref": "#/$defs/assessment" },
+    "after": { "$ref": "#/$defs/assessment" },
+    "repair": {
+      "type": "object",
+      "required": ["mode", "actions"],
+      "properties": {
+        "mode": { "enum": ["dry-run", "execute"] },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "check", "status"],
+            "properties": {
+              "type": { "enum": ["write-generated-file", "set-origin", "set-hooks-path"] },
+              "check": { "type": "string", "minLength": 1 },
+              "repo": { "type": "string", "minLength": 1 },
+              "file": { "type": "string", "minLength": 1 },
+              "value": { "type": "string", "minLength": 1 },
+              "status": { "enum": ["planned", "applied", "failed", "failed-verification"] },
+              "error": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

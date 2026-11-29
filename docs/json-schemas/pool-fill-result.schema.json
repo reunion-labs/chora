@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chora pool fill result data",
+  "description": "`pool fill`: the outcome of filling each repo, or with --background of starting a detached worker for it. A failed fill is a result, not a command error: its error is also in `pool status`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "repos"
+  ],
+  "properties": {
+    "repos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo",
+          "status",
+          "reason",
+          "followed",
+          "built",
+          "advanced",
+          "discarded",
+          "cleaned",
+          "degraded",
+          "error"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "failed",
+              "busy",
+              "disabled",
+              "skipped",
+              "spawned",
+              "running"
+            ],
+            "description": "ok and failed are results of a fill that ran; busy: another process is filling this repo; disabled: no pool or depth 0; skipped: nothing to fill from (see reason); spawned and running: `--background`, a worker was started or one already runs."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "followed": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "baseRef",
+                  "sha",
+                  "resolvedAt"
+                ],
+                "properties": {
+                  "baseRef": {
+                    "type": "string"
+                  },
+                  "sha": {
+                    "type": "string"
+                  },
+                  "resolvedAt": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "built": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "commit",
+                "bytes",
+                "ms"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "commit": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ms": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "advanced": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "from",
+                "to",
+                "changedPaths"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "changedPaths": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "discarded": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "reason"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "cleaned": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "id"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "degraded": {
+            "enum": [
+              null,
+              "disk-cap"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "description": "One item per repo, in the order named (or pool.yaml order)."
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "hooks": [
+    {
+      "id": "install",
+      "events": [
+        "workspace.create.after",
+        "workspace.repos.added"
+      ],
+      "enabled": false,
+      "script": ".chora/install-deps.sh",
+      "interpreter": "/bin/sh",
+      "args": [],
+      "resources": [],
+      "mode": "async",
+      "cwd": "repo",
+      "timeout_ms": 1800000
+    }
+  ]
+}

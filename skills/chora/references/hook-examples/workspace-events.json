@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "hooks": [
+    {
+      "id": "record-workspace-events",
+      "events": [
+        "workspace.destroy.after",
+        "workspace.operation.failed"
+      ],
+      "enabled": false,
+      "script": "scripts/record-event.mjs",
+      "interpreter": "node",
+      "args": [],
+      "resources": [],
+      "mode": "async",
+      "cwd": "snapshot"
+    }
+  ]
+}

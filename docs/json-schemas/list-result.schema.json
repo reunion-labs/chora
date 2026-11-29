@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraListCommandResult",
+  "type": "object",
+  "required": ["ok", "command", "data"],
+  "properties": {
+    "ok": { "const": true },
+    "command": { "const": "ls" },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "id", "slug", "workspaceName", "workspaceFile", "workspacePath", "root", "createdAt", "repoCount"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "id": { "type": "string", "minLength": 1 },
+          "slug": { "type": "string", "minLength": 1 },
+          "workspaceName": { "type": ["string", "null"], "minLength": 1 },
+          "workspaceFile": { "type": "string", "pattern": "\\.code-workspace$" },
+          "workspacePath": { "type": "string", "minLength": 1 },
+          "root": { "type": "string", "minLength": 1 },
+          "createdAt": { "type": "string", "minLength": 1 },
+          "repoCount": { "type": "integer", "minimum": 0 },
+          "parentId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Present only on child tasks: the id of the parent task (chora child create)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "loggedAt": { "type": "string" },
+    "logDir": { "type": "string" }
+  },
+  "additionalProperties": false
+}

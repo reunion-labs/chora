@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chora Guide"
+  short_description: "Manage local multi-repo task workspaces: create, resume, inspect and close out safely"
+  default_prompt: "Use $chora to create or resume a local multi-repo task workspace and check the task status."

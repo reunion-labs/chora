@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chora pool status result data",
+  "description": "`pool status`: what is configured and on disk for each repo with a pool. Read-only: nothing is written and no network is used; `followed` is the base the last fill resolved.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "repos"
+  ],
+  "properties": {
+    "repos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo",
+          "registered",
+          "enabled",
+          "config",
+          "followed",
+          "entries",
+          "bytes",
+          "fill",
+          "degraded",
+          "cleanup"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "registered": {
+            "type": "boolean",
+            "description": "False when the repo is no longer in the registry."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "True when the pool is configured with a depth above 0."
+          },
+          "config": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "repo",
+                  "depth",
+                  "baseRef",
+                  "maxBytes",
+                  "maxDriftPercent"
+                ],
+                "properties": {
+                  "repo": {
+                    "type": "string"
+                  },
+                  "depth": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8
+                  },
+                  "baseRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The followed ref: pool.yaml base_ref, else the registry base_ref, else main."
+                  },
+                  "maxBytes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
+                  },
+                  "maxDriftPercent": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                }
+              }
+            ]
+          },
+          "followed": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "baseRef",
+                  "sha",
+                  "resolvedAt"
+                ],
+                "properties": {
+                  "baseRef": {
+                    "type": "string"
+                  },
+                  "sha": {
+                    "type": "string"
+                  },
+                  "resolvedAt": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "entries": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ready",
+              "claimed",
+              "building"
+            ],
+            "properties": {
+              "ready": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "commit",
+                    "baseRef",
+                    "builtAt",
+                    "advancedAt",
+                    "bytes",
+                    "trackedFiles",
+                    "path",
+                    "behindPaths",
+                    "claimable",
+                    "problems"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "commit": {
+                      "type": "string"
+                    },
+                    "baseRef": {
+                      "type": "string"
+                    },
+                    "builtAt": {
+                      "type": "string"
+                    },
+                    "advancedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Apparent size of the tracked files at the entry's commit."
+                    },
+                    "trackedFiles": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "behindPaths": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "description": "Paths that differ from the followed base; null when unknown or beyond the drift limit."
+                    },
+                    "claimable": {
+                      "type": "boolean",
+                      "description": "Within the drift limit of the followed base, and the worktree exists."
+                    },
+                    "problems": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "worktree-missing"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "claimed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "pid",
+                    "claimedAt",
+                    "alive"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "pid": {
+                      "type": "integer"
+                    },
+                    "claimedAt": {
+                      "type": "string"
+                    },
+                    "alive": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "description": "Entries that a process is claiming, advancing or discarding right now."
+              },
+              "building": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "pid",
+                      "startedAt"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "pid": {
+                        "type": "integer"
+                      },
+                      "startedAt": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "bytes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "used",
+              "cap"
+            ],
+            "properties": {
+              "used": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cap": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              }
+            }
+          },
+          "fill": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "running",
+              "pid",
+              "startedAt",
+              "last"
+            ],
+            "properties": {
+              "running": {
+                "type": "boolean"
+              },
+              "pid": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "startedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "last": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "at",
+                      "status",
+                      "built",
+                      "advanced",
+                      "discarded",
+                      "degraded",
+                      "error"
+                    ],
+                    "properties": {
+                      "at": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "enum": [
+                          "ok",
+                          "failed"
+                        ]
+                      },
+                      "built": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "advanced": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "discarded": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "degraded": {
+                        "enum": [
+                          null,
+                          "disk-cap"
+                        ]
+                      },
+                      "error": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "degraded": {
+            "enum": [
+              null,
+              "disk-cap"
+            ]
+          },
+          "cleanup": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "id",
+                "path",
+                "reason"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "stale-lock",
+                    "stale-claim",
+                    "orphan-worktree",
+                    "orphan-entry",
+                    "trash"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Leftovers that `pool prune --execute` would remove."
+          }
+        }
+      },
+      "description": "Named repos, or every repo with a pool configured or on disk, sorted by name."
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "driver-request.schema.json",
+  "title": "ChoraRemoteDriverRequest",
+  "type": "object",
+  "required": ["protocolVersion", "requestId", "operation", "dryRun", "app", "target", "task", "requiredBinding"],
+  "properties": {
+    "protocolVersion": { "const": 1 },
+    "requestId": { "$ref": "#/$defs/id" },
+    "operation": { "const": "open-workspace" },
+    "dryRun": { "type": "boolean" },
+    "app": {
+      "type": "object", "required": ["id", "driverOptions"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "driverOptions": { "type": "object", "description": "Literal JSON, no interpolation; max depth 8, 4096 nodes, 16384 UTF-8 bytes, checked at config load and before App execution." } },
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object", "required": ["id", "sshHost"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "sshHost": { "type": "string", "maxLength": 4096, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$" } },
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object", "required": ["id", "slug", "displayName", "remoteTaskRoot"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "slug": { "$ref": "#/$defs/text" },
+        "displayName": { "$ref": "#/$defs/text" }, "remoteTaskRoot": { "allOf": [{ "$ref": "#/$defs/text" }, { "pattern": "^/", "description": "Runtime also checks normalized POSIX path without backslashes." }] }
+      }, "additionalProperties": false
+    },
+    "requiredBinding": {
+      "type": "object", "required": ["host", "cwd", "nativeNewTerminal"],
+      "properties": { "host": { "const": "same" }, "cwd": { "const": "task-root" }, "nativeNewTerminal": { "const": true } },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 4096, "pattern": "^(?:[^\\u0000-\\u001f\\u007f\\ud800-\\udfff]|[\\ud800-\\udbff][\\udc00-\\udfff])*$" },
+    "id": { "allOf": [{ "$ref": "#/$defs/text" }, { "pattern": "\\S" }], "description": "Nonblank safe-text identifier, used for config keys, CLI selection and request/result identity without trimming or normalization. Runtime length cap is 4096 UTF-16 code units." }
+  }
+}

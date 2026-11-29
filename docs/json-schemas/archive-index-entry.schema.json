@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraArchiveIndexEntry",
+  "description": "One line of <root>/archive/index.jsonl, appended by end --execute after the task root was renamed to its terminating sentinel. Archive directories are named by task id; this index maps slugs and workspace names to them. Tasks ended by earlier versions have no line.",
+  "type": "object",
+  "required": ["endedAt", "id", "slug", "workspaceName", "createdAt", "archiveRoot", "repos"],
+  "properties": {
+    "endedAt": { "type": "string", "minLength": 1, "description": "ISO 8601 timestamp of the append." },
+    "id": { "type": "string", "minLength": 1 },
+    "slug": { "type": "string", "minLength": 1 },
+    "workspaceName": { "type": ["string", "null"], "minLength": 1 },
+    "createdAt": { "type": "string", "minLength": 1 },
+    "archiveRoot": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Absolute path of <root>/archive/<id>, the same value as archiveRoot in the end result."
+    },
+    "repos": {
+      "type": "array",
+      "description": "Manifest repo names of the ended task.",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "additionalProperties": false
+}

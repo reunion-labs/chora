@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "driver-response.schema.json",
+  "title": "ChoraRemoteDriverResponse",
+  "description": "Shape contract; request binding, evidence, dry-run and state invariants are additionally checked at runtime. Extra driver keys are ignored, never authoritative.",
+  "type": "object",
+  "required": ["protocolVersion", "requestId", "status", "binding", "matchedWorkspaceCount", "capabilities", "steps", "evidence", "reason", "warnings"],
+  "properties": {
+    "protocolVersion": { "const": 1 }, "requestId": { "$ref": "#/$defs/id" },
+    "status": { "enum": ["planned", "accepted-unverified", "verified", "needs-user-action", "unsupported"] },
+    "binding": {
+      "type": "object", "required": ["workspaceHandle", "targetId", "sshHost", "taskId", "remoteTaskRoot"],
+      "properties": {
+        "workspaceHandle": { "anyOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "targetId": { "$ref": "#/$defs/id" }, "sshHost": { "allOf": [{ "$ref": "#/$defs/text" }, { "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$" }] },
+        "taskId": { "$ref": "#/$defs/id" }, "remoteTaskRoot": { "$ref": "#/$defs/path" }
+      }
+    },
+    "matchedWorkspaceCount": { "type": "integer", "minimum": 0, "maximum": 1 },
+    "capabilities": {
+      "type": "object", "required": ["nativeNewTerminal", "reconnect"],
+      "properties": { "nativeNewTerminal": { "$ref": "#/$defs/capability" }, "reconnect": { "$ref": "#/$defs/capability" } }
+    },
+    "steps": {
+      "type": "array", "maxItems": 128,
+      "items": {
+        "type": "object", "required": ["id", "kind", "ran", "status"],
+        "properties": {
+          "id": { "$ref": "#/$defs/text" }, "kind": { "enum": ["read", "launch"] },
+          "ran": { "type": "boolean" }, "status": { "type": ["integer", "null"] }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array", "maxItems": 32,
+      "items": {
+        "type": "object", "required": ["capability", "source", "sshHost", "remoteTaskRoot"],
+        "properties": {
+          "capability": { "enum": ["firstOpen", "nativeNewTerminal", "reconnect"] },
+          "source": { "enum": ["app-readback", "native-terminal-probe"] },
+          "sshHost": { "$ref": "#/$defs/text" }, "remoteTaskRoot": { "$ref": "#/$defs/path" }
+        }
+      }
+    },
+    "reason": { "anyOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+    "warnings": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/text" } }
+  },
+  "allOf": [{
+    "if": { "properties": { "status": { "const": "accepted-unverified" } } },
+    "then": {
+      "properties": {
+        "steps": {
+          "contains": {
+            "type": "object", "required": ["kind", "ran", "status"],
+            "properties": { "kind": { "const": "launch" }, "ran": { "const": true }, "status": { "const": 0 } }
+          }, "minContains": 1
+        }
+      }
+    }
+  }],
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 4096, "pattern": "^(?:[^\\u0000-\\u001f\\u007f\\ud800-\\udfff]|[\\ud800-\\udbff][\\udc00-\\udfff])*$" },
+    "id": { "allOf": [{ "$ref": "#/$defs/text" }, { "pattern": "\\S" }], "description": "Same nonblank safe-text identifier as config keys and CLI/request IDs; runtime cap 4096 UTF-16 code units." },
+    "path": { "allOf": [{ "$ref": "#/$defs/text" }, { "pattern": "^/", "description": "Runtime also requires normalized POSIX path, no backslashes and valid Unicode." }] },
+    "capability": { "enum": ["unverified", "verified", "unsupported"] }
+  }
+}

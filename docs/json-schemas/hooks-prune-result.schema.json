@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hook record prune result data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dryRun",
+    "olderThanDays",
+    "cutoff",
+    "pruned",
+    "skipped",
+    "totals"
+  ],
+  "properties": {
+    "dryRun": {
+      "type": "boolean"
+    },
+    "olderThanDays": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 36500
+    },
+    "cutoff": {
+      "type": "string"
+    },
+    "pruned": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId",
+          "taskRoot",
+          "lastActivityAt",
+          "runs",
+          "events",
+          "operations",
+          "bytes"
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string"
+          },
+          "taskRoot": {
+            "type": "string"
+          },
+          "lastActivityAt": {
+            "type": "string"
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "events": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "operations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId",
+          "taskRoot",
+          "reason"
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string"
+          },
+          "taskRoot": {
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "task-exists",
+              "unfinished-runs",
+              "unfinished-operations",
+              "retained",
+              "operation-locked"
+            ]
+          }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tasks",
+        "runs",
+        "events",
+        "operations",
+        "bytes"
+      ],
+      "properties": {
+        "tasks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "events": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

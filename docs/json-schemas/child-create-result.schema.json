@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraChildCreateCommandResult",
+  "description": "child create makes a one-level child task: each selected repo gets a new task branch at the exact commit checked out in the parent task, only the explicitly selected files of the parent context/ and Git-ignored repo files are copied, and the child manifest records the parent id. Nothing syncs afterwards. Dry-run is read-only and cannot discover unmaterialized Repo Hooks. Hook results follow start; no dependency readiness is inferred.",
+  "type": "object",
+  "required": ["ok", "command", "data"],
+  "properties": {
+    "ok": { "const": true },
+    "command": { "const": "child create" },
+    "data": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["taskRoot", "workspaceFile", "workspacePath", "task", "parent", "repos", "inputs", "repoLocalFiles", "receipt", "doctor", "mainOperation", "hooks", "dependencies"],
+          "properties": {
+            "taskRoot": { "type": "string", "minLength": 1 },
+            "workspaceFile": { "type": "string", "pattern": "\\.code-workspace$" },
+            "workspacePath": { "type": "string", "minLength": 1 },
+            "task": { "$ref": "#/$defs/task" },
+            "parent": { "$ref": "#/$defs/parent" },
+            "repos": { "$ref": "#/$defs/repos" },
+            "inputs": { "$ref": "#/$defs/inputs" },
+            "repoLocalFiles": { "$ref": "#/$defs/repoLocalFiles" },
+            "receipt": { "$ref": "#/$defs/receipt" },
+            "doctor": { "$ref": "start-result.schema.json#/properties/data/oneOf/0/properties/doctor" },
+            "mainOperation": { "const": "succeeded" },
+            "hooks": { "$ref": "start-result.schema.json#/properties/data/oneOf/0/properties/hooks" },
+            "dependencies": { "$ref": "start-result.schema.json#/properties/data/oneOf/0/properties/dependencies" },
+            "maintenanceError": { "type": "string" },
+            "callerFollowUps": { "$ref": "start-result.schema.json#/$defs/callerFollowUps" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["dryRun", "taskRoot", "task", "parent", "repos", "inputs", "repoLocalFiles", "receipt", "hooks", "hookOrder", "repoHooks", "dependencies"],
+          "properties": {
+            "dryRun": { "const": true },
+            "taskRoot": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Preview path; the task id, and so this path and every taskBranch, are drawn again when the command runs."
+            },
+            "task": { "$ref": "#/$defs/task" },
+            "parent": { "$ref": "#/$defs/parent" },
+            "repos": { "$ref": "#/$defs/repos" },
+            "inputs": { "$ref": "#/$defs/inputs" },
+            "repoLocalFiles": { "$ref": "#/$defs/repoLocalFiles" },
+            "receipt": { "$ref": "#/$defs/receipt" },
+            "hooks": { "$ref": "start-result.schema.json#/properties/data/oneOf/1/properties/hooks" },
+            "hookOrder": { "$ref": "start-result.schema.json#/$defs/hookOrder" },
+            "repoHooks": { "const": "unavailable-until-materialization" },
+            "dependencies": { "$ref": "start-result.schema.json#/properties/data/oneOf/1/properties/dependencies" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "loggedAt": { "type": "string" },
+    "logDir": { "type": "string" }
+  },
+  "$defs": {
+    "task": {
+      "type": "object",
+      "required": ["id", "slug", "workspace_name", "created_at", "parent_id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "slug": { "type": "string", "minLength": 1 },
+        "workspace_name": { "type": ["string", "null"], "minLength": 1 },
+        "created_at": { "type": "string", "minLength": 1 },
+        "personal_prompt": {
+          "type": ["string", "null"],
+          "description": "The current workspace personal prompt, snapshotted like start does."
+        },
+        "parent_id": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "parent": {
+      "type": "object",
+      "required": ["id", "slug", "name", "root"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "slug": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1, "description": "Parent task directory name." },
+        "root": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "repos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["repo", "path", "parentBranch", "baseSha", "taskBranch"],
+        "properties": {
+          "repo": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1, "description": "Checkout path relative to the task root; the same in parent and child." },
+          "parentBranch": {
+            "type": ["string", "null"],
+            "description": "Branch checked out in the parent checkout, recorded as the child's base_ref; null when the parent checkout is on a detached HEAD, in which case base_ref is baseSha."
+          },
+          "baseSha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$",
+            "description": "Exact parent checkout commit; the child task branch starts here and it is recorded as base_ref_resolved_sha."
+          },
+          "taskBranch": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "description": "Files and directories of the parent task context/ copied under the child's context/inherited/, in --input order; the receipt records the same entries.",
+      "items": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from": { "type": "string", "pattern": "^context/.+", "description": "Path relative to the parent task root." },
+          "to": { "type": "string", "pattern": "^context/inherited/.+", "description": "Path relative to the child task root." }
+        },
+        "additionalProperties": false
+      }
+    },
+    "repoLocalFiles": {
+      "type": "array",
+      "description": "Git-ignored regular files copied from a selected parent checkout to the same path in the child checkout, in --repo-local-file order; the receipt records the same entries.",
+      "items": {
+        "type": "object",
+        "required": ["repo", "path"],
+        "properties": {
+          "repo": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1, "description": "Path relative to the repository root." }
+        },
+        "additionalProperties": false
+      }
+    },
+    "receipt": {
+      "const": "context/inherited/files.json",
+      "description": "Child task file recording the copied paths and copy time (never file contents): {version: 1, copied_at, inputs: [{from, to}], repo_local_files: [{repo, path}]}."
+    }
+  },
+  "additionalProperties": false
+}

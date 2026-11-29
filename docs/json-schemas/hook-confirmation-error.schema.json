@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HOOK_CONFIRMATION_REQUIRED error",
+  "description": "start, child create and end exit with code 6 when the before event has active caller prompt Hooks and --confirm does not carry the token of the current plan. No Hook has run or been recorded, and workspace.operation.failed is not triggered. Perform details.prompts in order, then rerun the same command with --confirm <token>.",
+  "type": "object",
+  "properties": {
+    "ok": {
+      "const": false
+    },
+    "command": {
+      "enum": [
+        "start",
+        "child create",
+        "end"
+      ]
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "const": "HOOK_CONFIRMATION_REQUIRED"
+        },
+        "message": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "details": {
+          "type": "object",
+          "properties": {
+            "event": {
+              "enum": [
+                "workspace.create.before",
+                "workspace.destroy.before"
+              ]
+            },
+            "token": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$",
+              "description": "Covers the context and the whole plan of the event, so a changed Hook config, digest, repo Hook switch, executor or selection needs a new confirmation."
+            },
+            "staleConfirmation": {
+              "type": "string",
+              "description": "The --confirm value given, when it no longer matches."
+            },
+            "context": {
+              "type": "object",
+              "description": "What the prompts are confirmed against. A new task has no ID or root yet, so create context names only its slug, the parent task id of a child task, and its repositories.",
+              "properties": {
+                "event": {
+                  "enum": [
+                    "workspace.create.before",
+                    "workspace.destroy.before"
+                  ]
+                },
+                "phase": {
+                  "const": "before"
+                },
+                "operation": {
+                  "enum": [
+                    "create",
+                    "destroy"
+                  ]
+                },
+                "task": {
+                  "type": "object",
+                  "description": "The task slug for create, with parent_id for child create; the manifest task for destroy.",
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "parent_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Present only on child tasks (chora child create): the id of the parent task."
+                    }
+                  },
+                  "required": [
+                    "slug"
+                  ]
+                },
+                "workspace": {
+                  "type": "object",
+                  "properties": {
+                    "taskRoot": {
+                      "type": "string"
+                    },
+                    "repos": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "repos"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "event",
+                "phase",
+                "operation",
+                "task",
+                "workspace"
+              ],
+              "additionalProperties": false
+            },
+            "prompts": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Caller prompts to perform, in execution order.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "hookId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scope": {
+                    "enum": [
+                      "global",
+                      "repo"
+                    ]
+                  },
+                  "repo": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "configPath": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "prompt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "hookId",
+                  "scope",
+                  "repo",
+                  "configPath",
+                  "digest",
+                  "prompt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "order": {
+              "type": "array",
+              "description": "Every step of the operation in execution order: caller prompts to confirm, Hooks of the before event, the main operation, then Hooks of the after or failure event and their caller follow-ups. Present when the command checks confirmation before it starts its operation.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "stage": {
+                    "enum": [
+                      "confirm",
+                      "run",
+                      "main",
+                      "follow-up"
+                    ]
+                  },
+                  "event": {
+                    "enum": [
+                      null,
+                      "workspace.create.before",
+                      "workspace.create.after",
+                      "workspace.repos.added",
+                      "workspace.destroy.before",
+                      "workspace.destroy.after",
+                      "workspace.operation.failed"
+                    ],
+                    "description": "null for the main operation step."
+                  },
+                  "when": {
+                    "enum": [
+                      "always",
+                      "on-failure"
+                    ],
+                    "description": "on-failure steps belong to workspace.operation.failed and take effect only when the operation fails."
+                  },
+                  "hooks": {
+                    "type": "array",
+                    "description": "Hooks of this step in execution order; disabled Hooks are omitted here and remain visible in the plan.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "hookId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "scope": {
+                          "enum": [
+                            "global",
+                            "repo"
+                          ]
+                        },
+                        "repo": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "type": {
+                          "enum": [
+                            "script",
+                            "prompt"
+                          ]
+                        },
+                        "mode": {
+                          "enum": [
+                            "sync",
+                            "async"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "hookId",
+                        "scope",
+                        "repo",
+                        "type",
+                        "mode"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "repoHooks": {
+                    "const": "planned-after-materialization",
+                    "description": "This step lists global Hooks only; Repo Hooks of checkouts that do not exist yet are planned after materialization."
+                  }
+                },
+                "required": [
+                  "stage",
+                  "event",
+                  "when",
+                  "hooks"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "operationId": {
+              "type": "string",
+              "pattern": "^[a-f0-9-]{36}$",
+              "description": "Present instead of order when the plan changed after that check: the operation re-checked it before recording any Hook and failed."
+            }
+          },
+          "required": [
+            "event",
+            "token",
+            "context",
+            "prompts"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "hint",
+        "details"
+      ],
+      "additionalProperties": false
+    },
+    "loggedAt": {
+      "type": "string"
+    },
+    "logDir": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "ok",
+    "command",
+    "error"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,65 @@
+# Publishes the package to npm with provenance, from a GitHub environment that
+# needs a maintainer's approval. The first release (0.1.0) is published by a
+# maintainer from a maintainer machine, without provenance, and this workflow is
+# disabled until an npm token or trusted publishing and the `npm-publish`
+# environment with required reviewers are set up. See docs/releasing.md.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (must equal package.json version and an existing tag v<version>)"
+        required: true
+        type: string
+      npm_tag:
+        description: "npm dist-tag to publish under (use a non-default tag such as next for a pre-release)"
+        required: false
+        default: latest
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Enable Corepack
+        run: corepack enable
+      - name: Verify tag and package version match
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_TAG: ${{ inputs.npm_tag }}
+        run: |
+          pkg_version=$(node -p "require('./package.json').version")
+          if [ "$pkg_version" != "$INPUT_VERSION" ]; then
+            echo "package.json version $pkg_version does not match input $INPUT_VERSION" >&2
+            exit 1
+          fi
+          case "$INPUT_VERSION" in
+            *-*) if [ "$INPUT_TAG" = latest ]; then echo "a pre-release must use a non-default dist-tag" >&2; exit 1; fi ;;
+          esac
+          if [ "$(git describe --tags --exact-match)" != "v$INPUT_VERSION" ]; then
+            echo "HEAD is not tagged v$INPUT_VERSION" >&2
+            exit 1
+          fi
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Validate
+        run: pnpm validate
+      - name: Publish
+        run: npm publish --provenance --access public --tag "$INPUT_TAG"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          INPUT_TAG: ${{ inputs.npm_tag }}

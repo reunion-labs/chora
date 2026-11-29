@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "hooks": [
+    {
+      "id": "prepare-session-closeout",
+      "events": [
+        "workspace.destroy.before"
+      ],
+      "enabled": false,
+      "script": "scripts/session-recycle-adapter.mjs",
+      "interpreter": "node",
+      "args": [
+        "--consumer",
+        "session-closectl"
+      ],
+      "resources": [],
+      "mode": "sync",
+      "cwd": "snapshot",
+      "timeout_ms": 300000,
+      "on_failure": "block"
+    },
+    {
+      "id": "finish-session-closeout",
+      "events": [
+        "workspace.destroy.after",
+        "workspace.operation.failed"
+      ],
+      "enabled": false,
+      "script": "scripts/session-recycle-adapter.mjs",
+      "interpreter": "node",
+      "args": [
+        "--consumer",
+        "session-closectl"
+      ],
+      "resources": [],
+      "mode": "sync",
+      "cwd": "snapshot",
+      "timeout_ms": 300000,
+      "on_failure": "warn"
+    }
+  ]
+}

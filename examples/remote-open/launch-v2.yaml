@@ -1,0 +1,36 @@
+# Source-checkout example, not installed npm payload. Edit paths explicitly.
+schema_version: 2
+remote_targets:
+  dev:
+    ssh_host: dev-main
+    task_root: /home/developer/chora
+    executable: chora
+    connect_timeout_seconds: 10
+remote_apps:
+  cursor-remote:
+    kind: argv-v1
+    executable: cursor
+    platforms: [darwin, linux, win32]
+    open_args:
+      - --new-window
+      - --folder-uri
+      - "vscode-remote://ssh-remote+{{sshHostUriComponent}}{{remoteTaskRootUriPath}}"
+  cmux-native-demo:
+    kind: exec-json-v1
+    executable: node
+    platforms: [darwin]
+    args: [/absolute/checkout/examples/remote-open/protocol-demo.mjs]
+    driver_options:
+      product: cmux-native
+      binding: exact-ssh-host-and-canonical-task-root
+      native_entries: [new-tab, new-split]
+  iterm2-demo:
+    kind: exec-json-v1
+    executable: node
+    platforms: [darwin]
+    args: [/absolute/checkout/examples/remote-open/protocol-demo.mjs]
+    driver_options:
+      product: iterm2
+      native_entries: [new-tab-with-current-profile, duplicate-tab]
+      default_profile_cmd_t: unsupported
+      modify_global_hotkeys: false

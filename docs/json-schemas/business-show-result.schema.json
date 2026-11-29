@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraBusinessShowCommandResult",
+  "description": "Business detail describes registered checkout selections. Hook configuration and the repo Hook switch are independent of business membership.",
+  "type": "object",
+  "required": ["ok", "command", "data"],
+  "properties": {
+    "ok": { "const": true },
+    "command": { "const": "business show" },
+    "data": {
+      "type": "object",
+      "required": ["business", "repos"],
+      "properties": {
+        "business": { "type": "string", "minLength": 1 },
+        "repos": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(?!\\.\\.?$)[A-Za-z0-9._-]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["checkout"],
+            "properties": {
+              "checkout": { "$ref": "business-registry.schema.json#/$defs/checkout" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "loggedAt": { "type": "string" },
+    "logDir": { "type": "string" }
+  },
+  "additionalProperties": false
+}

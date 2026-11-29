@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraConfigCommandResult",
+  "description": "Root config describes workspace materialization and checkout only (repo backend, checkout worker count). Lifecycle Hook declarations belong to versioned Repo or user-global hooks.json files; there is no root Hook override.",
+  "type": "object",
+  "required": ["ok", "command", "data"],
+  "properties": {
+    "ok": { "const": true },
+    "command": { "enum": ["config show", "config set"] },
+    "data": {
+      "type": "object",
+      "required": ["configPath", "config"],
+      "properties": {
+        "configPath": { "type": "string", "minLength": 1 },
+        "warning": {
+          "description": "Deprecation message, present while workspace.repo_backend is the deprecated dangerously-cursor-source.",
+          "type": "string"
+        },
+        "config": {
+          "type": "object",
+          "required": ["schema_version", "workspace"],
+          "properties": {
+            "schema_version": { "const": 2 },
+            "workspace": {
+              "type": "object",
+              "required": ["repo_backend"],
+              "properties": {
+                "repo_backend": {
+                  "description": "dangerously-cursor-source is deprecated; worktree is the default and recommended backend.",
+                  "enum": ["worktree", "dangerously-cursor-source"]
+                },
+                "checkout_workers": {
+                  "description": "Git parallel checkout workers (checkout.workers) for every task worktree that start, add-repo and child create create. Present only after `config set checkout-workers <n>`; absent means min(8, CPU cores), and `config set checkout-workers auto` removes it. 1 keeps checkout serial.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 64
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "loggedAt": { "type": "string" },
+    "logDir": { "type": "string" }
+  },
+  "additionalProperties": false
+}

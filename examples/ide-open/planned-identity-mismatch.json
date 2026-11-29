@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "command": "open",
+  "data": {
+    "kind": "ide",
+    "schemaVersion": 1,
+    "taskRoot": "/home/alice/chora/tasks/task-demo-20260924",
+    "logicalTaskRoot": "/home/alice/chora/tasks/task-demo-20260924",
+    "task": {
+      "id": "9f31c2ab",
+      "slug": "demo-remote-ide",
+      "workspaceName": "Demo Workspace"
+    },
+    "ide": "cursor",
+    "workspaceFile": "/home/alice/chora/tasks/task-demo-20260924/Demo Workspace.code-workspace",
+    "channel": {
+      "state": "unavailable",
+      "reason": "cli-identity-mismatch",
+      "ipcHook": "/run/user/1000/vscode-ipc-7f3a9c1e2b.sock",
+      "authority": "ssh-remote+dev-box",
+      "termProgramVersion": "3.19.19",
+      "matched": {
+        "commit": "0123456789abcdef0123456789abcdef01234567",
+        "version": "3.19.19",
+        "installDir": "/home/alice/.cursor-server/bin/linux-x64/0123456789abcdef0123456789abcdef01234567",
+        "pids": [24810, 24933]
+      },
+      "servers": [
+        {
+          "commit": "0123456789abcdef0123456789abcdef01234567",
+          "version": "3.19.19",
+          "installDir": "/home/alice/.cursor-server/bin/linux-x64/0123456789abcdef0123456789abcdef01234567",
+          "pids": [24810, 24933]
+        }
+      ],
+      "invalidInstalls": [],
+      "versionProbe": {
+        "ran": true,
+        "status": 0,
+        "outputTail": "0.0.0\nbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nx64"
+      }
+    },
+    "remoteCli": null,
+    "invocation": null,
+    "status": "planned",
+    "dryRun": true,
+    "opened": false
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "note": "`files` neither rewritten by a rename nor reported by --check (history, this file). `legacyFiles` may spell a legacy name (not reported by --check) but still follow a rename of the current name. Prefer a `rename:keep` line marker for a single line.",
+  "files": [
+    "CHANGELOG.md",
+    "docs/sync-decisions/",
+    "scripts/rename-allowlist.json"
+  ],
+  "legacyFiles": [
+    "src/distribution.test.ts",
+    "src/identity-legacy.test.ts",
+    "src/identity.test.ts",
+    "src/testing/isolate-config.test.ts",
+    "src/testing/setup-isolation.test.ts",
+    "src/launch-identity.test.ts",
+    "src/update-identity.test.ts",
+    "src/update.test.ts"
+  ]
+}

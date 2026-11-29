@@ -1,0 +1,57 @@
+{
+  "inspect": {
+    "ok": true,
+    "command": "hooks inspect",
+    "data": {
+      "configPath": "/source/web/.chora/hooks.json",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "hooks": [
+        {
+          "id": "install",
+          "events": [
+            "workspace.create.after"
+          ],
+          "enabled": false,
+          "script": "scripts/install.sh",
+          "interpreter": "/bin/sh",
+          "args": [],
+          "resources": [],
+          "mode": "async",
+          "cwd": "repo",
+          "timeout_ms": 300000,
+          "on_failure": "block"
+        }
+      ],
+      "resources": [
+        {
+          "path": ".chora/hooks.json",
+          "bytes": 320,
+          "mode": 420
+        },
+        {
+          "path": "scripts/install.sh",
+          "bytes": 42,
+          "mode": 420
+        }
+      ]
+    }
+  },
+  "plan": {
+    "ok": true,
+    "command": "hooks plan",
+    "data": {
+      "dryRun": true,
+      "event": "workspace.create.after",
+      "plan": []
+    }
+  },
+  "list": {
+    "ok": true,
+    "command": "hooks status",
+    "data": {
+      "runs": [],
+      "readiness": "unverified"
+    }
+  },
+  "resolveNote": "hooks resolve data has {dryRun, run}; run matches hook-run.schema.json. hooks status <id>, wait and retry data is a Hook run. A prepared child left after retry reservation must first be inspected/resolved, then explicitly retried with a new key and --ack-unknown. Parent same-key retry is readback only; loser/orphan attempts cannot extend the chain."
+}

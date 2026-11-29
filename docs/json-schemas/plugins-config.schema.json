@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraPluginsConfig",
+  "description": "<root>/<root config dir>/plugins.yaml (for example .chora/plugins.yaml). Lists the plugins to load in addition to the ones the distribution bundles. Nothing loads that is not listed. A missing file means no configured plugins.",
+  "type": "object",
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "plugins": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["module"],
+        "properties": {
+          "module": { "type": "string", "minLength": 1, "description": "A package name resolved from the core installation, or an absolute path to an ES module file. Its default export is a plugin object or a factory (config) => plugin." },
+          "enabled": { "type": "boolean", "default": true },
+          "config": { "type": "object", "default": {}, "description": "Passed to a factory export." }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

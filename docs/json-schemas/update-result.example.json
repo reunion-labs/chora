@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "command": "update apply",
+  "data": {
+    "schemaVersion": 1,
+    "supported": true,
+    "reason": "npm-global",
+    "hint": "",
+    "enabled": true,
+    "configuredEnabled": true,
+    "phase": "planned",
+    "dryRun": true,
+    "bootstrapVersion": "0.1.0",
+    "activeVersion": "0.1.1",
+    "runningVersion": "0.1.0",
+    "runningRoot": "/opt/node/lib/node_modules/@reunion-labs/chora",
+    "executionRoot": "/opt/node/lib/node_modules/@reunion-labs/chora/.updates/generations/example/node_modules/@reunion-labs/chora",
+    "locked": false,
+    "state": null,
+    "installation": {
+      "schemaVersion": 1,
+      "root": "/opt/node/lib/node_modules/@reunion-labs/chora",
+      "prefix": "/opt/node",
+      "home": "/home/example",
+      "node": "/opt/node/bin/node",
+      "bootstrapVersion": "0.1.0",
+      "cliOnly": true,
+      "skills": [],
+      "customSkills": [{
+        "name": "chora",
+        "target": "/home/example/.agents/skills/chora",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }],
+      "source": { "resolved": "https://registry.example.test/chora-0.1.0.tgz", "integrity": "sha512-example" }
+    },
+    "statePath": "/opt/node/lib/node_modules/@reunion-labs/chora/.updates/state.json",
+    "logPath": "/opt/node/lib/node_modules/@reunion-labs/chora/.updates/events.jsonl",
+    "policy": "same-major-stable",
+    "requestedVersion": null
+  }
+}

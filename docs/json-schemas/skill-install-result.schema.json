@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "skill-install-result.schema.json",
+  "title": "Chora skill install result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skill", "source", "command", "dryRun", "installed"],
+  "properties": {
+    "skill": {
+      "type": "string",
+      "description": "Installed skill name"
+    },
+    "source": {
+      "type": "string",
+      "description": "Bundled local skill path by default, or an explicit local path, GitHub shorthand, Git URL, or zip URL"
+    },
+    "command": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Underlying packaged skills add command"
+    },
+    "dryRun": {
+      "type": "boolean",
+      "description": "True when --dry-run was used"
+    },
+    "installed": {
+      "type": "boolean",
+      "description": "True when the skills CLI completed successfully"
+    },
+    "stdout": {
+      "type": "string"
+    },
+    "stderr": {
+      "type": "string"
+    }
+  }
+}

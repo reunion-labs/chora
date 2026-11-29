@@ -1,0 +1,414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Read-only effective Hook plan",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "hook": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "workspace.create.before",
+                    "workspace.create.after",
+                    "workspace.repos.added",
+                    "workspace.destroy.before",
+                    "workspace.destroy.after",
+                    "workspace.operation.failed"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              },
+              "script": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+              },
+              "interpreter": {
+                "type": "string",
+                "minLength": 1
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[^\\u0000]*$"
+                }
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                }
+              },
+              "mode": {
+                "enum": [
+                  "sync",
+                  "async"
+                ],
+                "default": "sync"
+              },
+              "cwd": {
+                "enum": [
+                  "snapshot",
+                  "repo"
+                ],
+                "default": "snapshot"
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000,
+                "default": 300000
+              },
+              "on_failure": {
+                "enum": [
+                  "block",
+                  "warn"
+                ],
+                "default": "block"
+              },
+              "type": {
+                "const": "script"
+              }
+            },
+            "required": [
+              "id",
+              "events",
+              "script"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "workspace.create.before",
+                    "workspace.create.after",
+                    "workspace.repos.added",
+                    "workspace.destroy.before",
+                    "workspace.destroy.after",
+                    "workspace.operation.failed"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                }
+              },
+              "mode": {
+                "const": "sync"
+              },
+              "cwd": {
+                "enum": [
+                  "snapshot",
+                  "repo"
+                ],
+                "default": "snapshot"
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000,
+                "default": 300000
+              },
+              "on_failure": {
+                "enum": [
+                  "block",
+                  "warn"
+                ],
+                "default": "block"
+              },
+              "type": {
+                "const": "prompt"
+              },
+              "prompt_file": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+              },
+              "executor": {
+                "const": "caller"
+              },
+              "runner": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+              }
+            },
+            "required": [
+              "id",
+              "events",
+              "type",
+              "prompt_file",
+              "executor"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "workspace.create.before",
+                    "workspace.create.after",
+                    "workspace.repos.added",
+                    "workspace.destroy.before",
+                    "workspace.destroy.after",
+                    "workspace.operation.failed"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                }
+              },
+              "mode": {
+                "enum": [
+                  "sync",
+                  "async"
+                ],
+                "default": "sync"
+              },
+              "cwd": {
+                "enum": [
+                  "snapshot",
+                  "repo"
+                ],
+                "default": "snapshot"
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000,
+                "default": 300000
+              },
+              "on_failure": {
+                "enum": [
+                  "block",
+                  "warn"
+                ],
+                "default": "block"
+              },
+              "type": {
+                "const": "prompt"
+              },
+              "prompt_file": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+              },
+              "executor": {
+                "const": "runner"
+              },
+              "runner": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+              }
+            },
+            "required": [
+              "id",
+              "events",
+              "type",
+              "prompt_file",
+              "runner"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "scope": {
+        "enum": [
+          "global",
+          "repo"
+        ]
+      },
+      "repo": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canonical": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "taskBranch": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subdirectory": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional repository-relative child Hook directory; path remains the materialized repo root."
+              }
+            },
+            "required": [
+              "name",
+              "canonical",
+              "path",
+              "taskBranch"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "configPath": {
+        "type": "string",
+        "minLength": 1
+      },
+      "digest": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "reason": {
+        "enum": [
+          null,
+          "disabled"
+        ]
+      },
+      "stage": {
+        "enum": [
+          "confirm",
+          "run",
+          "follow-up"
+        ],
+        "description": "When the Hook takes effect. confirm: a caller prompt of a before event, performed by the calling Agent and confirmed with --confirm before anything runs. run: executed by Chora. follow-up: a caller prompt of an after or failure event, returned to the calling Agent once its other Hooks have run. Plans are listed in this order."
+      },
+      "interpreterPath": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "resources": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mode": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "path",
+            "bytes",
+            "mode"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "runner": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "configPath": {
+            "type": "string"
+          },
+          "executable": {
+            "type": "string"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "name",
+          "configPath",
+          "executable",
+          "args",
+          "digest"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "hook",
+      "scope",
+      "repo",
+      "configPath",
+      "digest",
+      "reason",
+      "stage",
+      "interpreterPath",
+      "resources"
+    ],
+    "additionalProperties": false
+  }
+}

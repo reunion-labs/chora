@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chora pool prune result data",
+  "description": "`pool prune`: leftovers and unusable entries. Lists only unless --execute is given.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dryRun",
+    "all",
+    "repos",
+    "totals"
+  ],
+  "properties": {
+    "dryRun": {
+      "type": "boolean"
+    },
+    "all": {
+      "type": "boolean"
+    },
+    "repos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo",
+          "removed",
+          "kept"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "id",
+                "path",
+                "bytes",
+                "reason"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "stale-lock",
+                    "stale-claim",
+                    "orphan-worktree",
+                    "orphan-entry",
+                    "trash",
+                    "entry"
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "What is removed (executed) or would be removed (dry run)."
+          },
+          "kept": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the ready entries that this prune leaves in place."
+          }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "removed",
+        "bytes"
+      ],
+      "properties": {
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

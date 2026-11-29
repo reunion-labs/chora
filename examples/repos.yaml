@@ -1,0 +1,7 @@
+repos:
+  repo-a:
+    git_url: git@example.com:team/repo-a.git
+    local_path: /tmp/repo-a
+    source_preference: local-first
+    base_ref: main
+    read_only: false

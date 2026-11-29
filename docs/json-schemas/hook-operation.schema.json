@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Durable lifecycle operation v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-f0-9-]{36}$"
+    },
+    "kind": {
+      "enum": [
+        "create",
+        "add-repo",
+        "destroy"
+      ]
+    },
+    "taskRoot": {
+      "type": "string"
+    },
+    "manifest": {
+      "$ref": "manifest.schema.json"
+    },
+    "input": {
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "running",
+        "succeeded",
+        "failed",
+        "abandoned",
+        "unknown"
+      ]
+    },
+    "phase": {
+      "enum": [
+        "before",
+        "mutation",
+        "after",
+        "failure"
+      ]
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9-]{36}$"
+      }
+    },
+    "result": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "failure": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "exitCode": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "hint": {
+              "type": "string"
+            },
+            "details": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "exitCode"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "pid": {
+      "type": "integer"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "resolution": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "kind",
+    "taskRoot",
+    "manifest",
+    "input",
+    "status",
+    "phase",
+    "events",
+    "result",
+    "failure",
+    "pid",
+    "createdAt",
+    "updatedAt"
+  ],
+  "additionalProperties": false
+}

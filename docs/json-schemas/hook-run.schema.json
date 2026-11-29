@@ -1,0 +1,1053 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chora durable Hook run v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-f0-9-]{36}$"
+    },
+    "eventId": {
+      "type": "string",
+      "pattern": "^[a-f0-9-]{36}$"
+    },
+    "taskId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hookId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "enum": [
+        "global",
+        "repo"
+      ]
+    },
+    "repo": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "canonical": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "taskBranch": {
+              "type": "string",
+              "minLength": 1
+            },
+            "subdirectory": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Optional repository-relative child Hook directory; path remains the materialized repo root."
+            }
+          },
+          "required": [
+            "name",
+            "canonical",
+            "path",
+            "taskBranch"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "configPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hook": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "workspace.create.before",
+                  "workspace.create.after",
+                  "workspace.repos.added",
+                  "workspace.destroy.before",
+                  "workspace.destroy.after",
+                  "workspace.operation.failed"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "script": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+            },
+            "interpreter": {
+              "type": "string",
+              "minLength": 1
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[^\\u0000]*$"
+              }
+            },
+            "resources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+              }
+            },
+            "mode": {
+              "enum": [
+                "sync",
+                "async"
+              ],
+              "default": "sync"
+            },
+            "cwd": {
+              "enum": [
+                "snapshot",
+                "repo"
+              ],
+              "default": "snapshot"
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000,
+              "default": 300000
+            },
+            "on_failure": {
+              "enum": [
+                "block",
+                "warn"
+              ],
+              "default": "block"
+            },
+            "type": {
+              "const": "script"
+            }
+          },
+          "required": [
+            "id",
+            "events",
+            "script"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "workspace.create.before",
+                  "workspace.create.after",
+                  "workspace.repos.added",
+                  "workspace.destroy.before",
+                  "workspace.destroy.after",
+                  "workspace.operation.failed"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "resources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+              }
+            },
+            "mode": {
+              "const": "sync"
+            },
+            "cwd": {
+              "enum": [
+                "snapshot",
+                "repo"
+              ],
+              "default": "snapshot"
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000,
+              "default": 300000
+            },
+            "on_failure": {
+              "enum": [
+                "block",
+                "warn"
+              ],
+              "default": "block"
+            },
+            "type": {
+              "const": "prompt"
+            },
+            "prompt_file": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+            },
+            "executor": {
+              "const": "caller"
+            },
+            "runner": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+            }
+          },
+          "required": [
+            "id",
+            "events",
+            "type",
+            "prompt_file",
+            "executor"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "workspace.create.before",
+                  "workspace.create.after",
+                  "workspace.repos.added",
+                  "workspace.destroy.before",
+                  "workspace.destroy.after",
+                  "workspace.operation.failed"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "resources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+              }
+            },
+            "mode": {
+              "enum": [
+                "sync",
+                "async"
+              ],
+              "default": "sync"
+            },
+            "cwd": {
+              "enum": [
+                "snapshot",
+                "repo"
+              ],
+              "default": "snapshot"
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000,
+              "default": 300000
+            },
+            "on_failure": {
+              "enum": [
+                "block",
+                "warn"
+              ],
+              "default": "block"
+            },
+            "type": {
+              "const": "prompt"
+            },
+            "prompt_file": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+            },
+            "executor": {
+              "const": "runner"
+            },
+            "runner": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+            }
+          },
+          "required": [
+            "id",
+            "events",
+            "type",
+            "prompt_file",
+            "runner"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "interpreterPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "snapshotRoot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "snapshotDigest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "event": {
+          "enum": [
+            "workspace.create.before",
+            "workspace.create.after",
+            "workspace.repos.added",
+            "workspace.destroy.before",
+            "workspace.destroy.after",
+            "workspace.operation.failed"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "before",
+            "after",
+            "failure"
+          ]
+        },
+        "operation": {
+          "enum": [
+            "create",
+            "add-repo",
+            "destroy"
+          ]
+        },
+        "task": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "slug": {
+              "type": "string",
+              "minLength": 1
+            },
+            "workspace_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "created_at": {
+              "type": "string",
+              "minLength": 1
+            },
+            "personal_prompt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Standing instructions snapshotted at task creation; distinct from executable prompt Hooks."
+            },
+            "parent_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Present only on child tasks (chora child create): the id of the parent task."
+            }
+          },
+          "required": [
+            "id",
+            "slug",
+            "workspace_name",
+            "created_at"
+          ],
+          "additionalProperties": false
+        },
+        "workspace": {
+          "type": "object",
+          "properties": {
+            "taskRoot": {
+              "type": "string",
+              "minLength": 1
+            },
+            "repos": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "addedRepos": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "taskRoot",
+            "repos",
+            "addedRepos"
+          ],
+          "additionalProperties": false
+        },
+        "repo": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "canonical": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "taskBranch": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subdirectory": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Optional repository-relative child Hook directory; path remains the materialized repo root."
+                }
+              },
+              "required": [
+                "name",
+                "canonical",
+                "path",
+                "taskBranch"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "succeeded",
+                "failed"
+              ]
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "archiveRoot": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "diskReclaimed": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "error",
+            "archiveRoot",
+            "diskReclaimed"
+          ],
+          "additionalProperties": false
+        },
+        "execution": {
+          "type": "object",
+          "properties": {
+            "cwd": {
+              "type": "string",
+              "minLength": 1
+            },
+            "snapshotRoot": {
+              "type": "string",
+              "minLength": 1
+            },
+            "attempt": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retryOf": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "cwd",
+            "snapshotRoot",
+            "attempt",
+            "retryOf"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "eventId",
+        "runId",
+        "event",
+        "phase",
+        "operation",
+        "task",
+        "workspace",
+        "repo",
+        "result",
+        "execution"
+      ],
+      "additionalProperties": false
+    },
+    "status": {
+      "enum": [
+        "prepared",
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "timed-out",
+        "unknown",
+        "disabled",
+        "abandoned",
+        "handed-off"
+      ]
+    },
+    "pid": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "startedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "endedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "heartbeatAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exitCode": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "retryOf": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "retryKey": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "stdoutPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stderrPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operationId": {
+      "type": "string",
+      "pattern": "^[a-f0-9-]{36}$"
+    },
+    "runner": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "configPath": {
+          "type": "string"
+        },
+        "executable": {
+          "type": "string"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "name",
+        "configPath",
+        "executable",
+        "args",
+        "digest"
+      ],
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "operationId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "context": {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "const": 1
+            },
+            "eventId": {
+              "type": "string",
+              "pattern": "^[a-f0-9-]{36}$"
+            },
+            "runId": {
+              "type": "string",
+              "pattern": "^[a-f0-9-]{36}$"
+            },
+            "event": {
+              "enum": [
+                "workspace.create.before",
+                "workspace.create.after",
+                "workspace.repos.added",
+                "workspace.destroy.before",
+                "workspace.destroy.after",
+                "workspace.operation.failed"
+              ]
+            },
+            "phase": {
+              "enum": [
+                "before",
+                "after",
+                "failure"
+              ]
+            },
+            "operation": {
+              "enum": [
+                "create",
+                "add-repo",
+                "destroy"
+              ]
+            },
+            "task": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "slug": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "workspace_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_at": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "personal_prompt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Standing instructions snapshotted at task creation; distinct from executable prompt Hooks."
+                },
+                "parent_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Present only on child tasks (chora child create): the id of the parent task."
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "workspace_name",
+                "created_at"
+              ],
+              "additionalProperties": false
+            },
+            "workspace": {
+              "type": "object",
+              "properties": {
+                "taskRoot": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "repos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "addedRepos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "taskRoot",
+                "repos",
+                "addedRepos"
+              ],
+              "additionalProperties": false
+            },
+            "repo": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "canonical": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "taskBranch": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "subdirectory": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Optional repository-relative child Hook directory; path remains the materialized repo root."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "canonical",
+                    "path",
+                    "taskBranch"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "result": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "pending",
+                    "succeeded",
+                    "failed"
+                  ]
+                },
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "archiveRoot": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "diskReclaimed": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "error",
+                "archiveRoot",
+                "diskReclaimed"
+              ],
+              "additionalProperties": false
+            },
+            "execution": {
+              "type": "object",
+              "properties": {
+                "cwd": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "snapshotRoot": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attempt": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "retryOf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "cwd",
+                "snapshotRoot",
+                "attempt",
+                "retryOf"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "eventId",
+            "runId",
+            "event",
+            "phase",
+            "operation",
+            "task",
+            "workspace",
+            "repo",
+            "result",
+            "execution"
+          ],
+          "additionalProperties": false
+        },
+        "runnerDigest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "runId",
+        "eventId",
+        "taskId",
+        "operationId",
+        "prompt",
+        "context",
+        "runnerDigest",
+        "requestDigest"
+      ],
+      "additionalProperties": false
+    },
+    "receipt": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "runId": {
+          "type": "string"
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "enum": [
+            "succeeded",
+            "failed"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "runId",
+        "eventId",
+        "taskId",
+        "requestDigest",
+        "status",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "eventId",
+    "taskId",
+    "hookId",
+    "scope",
+    "repo",
+    "digest",
+    "configPath",
+    "hook",
+    "interpreterPath",
+    "snapshotRoot",
+    "snapshotDigest",
+    "context",
+    "status",
+    "pid",
+    "createdAt",
+    "startedAt",
+    "endedAt",
+    "heartbeatAt",
+    "exitCode",
+    "error",
+    "retryOf",
+    "retryKey",
+    "attempt",
+    "stdoutPath",
+    "stderrPath"
+  ],
+  "additionalProperties": false
+}

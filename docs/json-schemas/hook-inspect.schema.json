@@ -1,0 +1,627 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Repository Hook inspection including child configurations",
+  "type": "object",
+  "properties": {
+    "configPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "workspace.create.before",
+                    "workspace.create.after",
+                    "workspace.repos.added",
+                    "workspace.destroy.before",
+                    "workspace.destroy.after",
+                    "workspace.operation.failed"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              },
+              "script": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+              },
+              "interpreter": {
+                "type": "string",
+                "minLength": 1
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[^\\u0000]*$"
+                }
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                }
+              },
+              "mode": {
+                "enum": [
+                  "sync",
+                  "async"
+                ],
+                "default": "sync"
+              },
+              "cwd": {
+                "enum": [
+                  "snapshot",
+                  "repo"
+                ],
+                "default": "snapshot"
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000,
+                "default": 300000
+              },
+              "on_failure": {
+                "enum": [
+                  "block",
+                  "warn"
+                ],
+                "default": "block"
+              },
+              "type": {
+                "const": "script"
+              }
+            },
+            "required": [
+              "id",
+              "events",
+              "script"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "workspace.create.before",
+                    "workspace.create.after",
+                    "workspace.repos.added",
+                    "workspace.destroy.before",
+                    "workspace.destroy.after",
+                    "workspace.operation.failed"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                }
+              },
+              "mode": {
+                "const": "sync"
+              },
+              "cwd": {
+                "enum": [
+                  "snapshot",
+                  "repo"
+                ],
+                "default": "snapshot"
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000,
+                "default": 300000
+              },
+              "on_failure": {
+                "enum": [
+                  "block",
+                  "warn"
+                ],
+                "default": "block"
+              },
+              "type": {
+                "const": "prompt"
+              },
+              "prompt_file": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+              },
+              "executor": {
+                "const": "caller"
+              },
+              "runner": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+              }
+            },
+            "required": [
+              "id",
+              "events",
+              "type",
+              "prompt_file",
+              "executor"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "workspace.create.before",
+                    "workspace.create.after",
+                    "workspace.repos.added",
+                    "workspace.destroy.before",
+                    "workspace.destroy.after",
+                    "workspace.operation.failed"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": false
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                }
+              },
+              "mode": {
+                "enum": [
+                  "sync",
+                  "async"
+                ],
+                "default": "sync"
+              },
+              "cwd": {
+                "enum": [
+                  "snapshot",
+                  "repo"
+                ],
+                "default": "snapshot"
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 86400000,
+                "default": 300000
+              },
+              "on_failure": {
+                "enum": [
+                  "block",
+                  "warn"
+                ],
+                "default": "block"
+              },
+              "type": {
+                "const": "prompt"
+              },
+              "prompt_file": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+              },
+              "executor": {
+                "const": "runner"
+              },
+              "runner": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+              }
+            },
+            "required": [
+              "id",
+              "events",
+              "type",
+              "prompt_file",
+              "runner"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "default": []
+    },
+    "subdirectory": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "mode": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "bytes",
+          "mode"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "configs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "configPath": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "hooks": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "workspace.create.before",
+                          "workspace.create.after",
+                          "workspace.repos.added",
+                          "workspace.destroy.before",
+                          "workspace.destroy.after",
+                          "workspace.operation.failed"
+                        ]
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "enabled": {
+                      "type": "boolean",
+                      "default": false
+                    },
+                    "script": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                    },
+                    "interpreter": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[^\\u0000]*$"
+                      }
+                    },
+                    "resources": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                      }
+                    },
+                    "mode": {
+                      "enum": [
+                        "sync",
+                        "async"
+                      ],
+                      "default": "sync"
+                    },
+                    "cwd": {
+                      "enum": [
+                        "snapshot",
+                        "repo"
+                      ],
+                      "default": "snapshot"
+                    },
+                    "timeout_ms": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 86400000,
+                      "default": 300000
+                    },
+                    "on_failure": {
+                      "enum": [
+                        "block",
+                        "warn"
+                      ],
+                      "default": "block"
+                    },
+                    "type": {
+                      "const": "script"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "events",
+                    "script"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "workspace.create.before",
+                          "workspace.create.after",
+                          "workspace.repos.added",
+                          "workspace.destroy.before",
+                          "workspace.destroy.after",
+                          "workspace.operation.failed"
+                        ]
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "enabled": {
+                      "type": "boolean",
+                      "default": false
+                    },
+                    "resources": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                      }
+                    },
+                    "mode": {
+                      "const": "sync"
+                    },
+                    "cwd": {
+                      "enum": [
+                        "snapshot",
+                        "repo"
+                      ],
+                      "default": "snapshot"
+                    },
+                    "timeout_ms": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 86400000,
+                      "default": 300000
+                    },
+                    "on_failure": {
+                      "enum": [
+                        "block",
+                        "warn"
+                      ],
+                      "default": "block"
+                    },
+                    "type": {
+                      "const": "prompt"
+                    },
+                    "prompt_file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                    },
+                    "executor": {
+                      "const": "caller"
+                    },
+                    "runner": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "events",
+                    "type",
+                    "prompt_file",
+                    "executor"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "workspace.create.before",
+                          "workspace.create.after",
+                          "workspace.repos.added",
+                          "workspace.destroy.before",
+                          "workspace.destroy.after",
+                          "workspace.operation.failed"
+                        ]
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "enabled": {
+                      "type": "boolean",
+                      "default": false
+                    },
+                    "resources": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                      }
+                    },
+                    "mode": {
+                      "enum": [
+                        "sync",
+                        "async"
+                      ],
+                      "default": "sync"
+                    },
+                    "cwd": {
+                      "enum": [
+                        "snapshot",
+                        "repo"
+                      ],
+                      "default": "snapshot"
+                    },
+                    "timeout_ms": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 86400000,
+                      "default": 300000
+                    },
+                    "on_failure": {
+                      "enum": [
+                        "block",
+                        "warn"
+                      ],
+                      "default": "block"
+                    },
+                    "type": {
+                      "const": "prompt"
+                    },
+                    "prompt_file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!/)(?!.*[\\\\:\\u0000])(?!.*(?:^|/)(?:\\.{1,2}|)(?:/|$)).+$"
+                    },
+                    "executor": {
+                      "const": "runner"
+                    },
+                    "runner": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "events",
+                    "type",
+                    "prompt_file",
+                    "runner"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "default": []
+          },
+          "subdirectory": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer"
+                },
+                "mode": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "bytes",
+                "mode"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "configPath",
+          "digest",
+          "hooks",
+          "resources"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "configPath",
+    "hooks",
+    "configs"
+  ],
+  "additionalProperties": false
+}

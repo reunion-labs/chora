@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chora durable Hook event v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-f0-9-]{36}$"
+    },
+    "taskId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event": {
+      "enum": [
+        "workspace.create.before",
+        "workspace.create.after",
+        "workspace.repos.added",
+        "workspace.destroy.before",
+        "workspace.destroy.after",
+        "workspace.operation.failed"
+      ]
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "event": {
+          "enum": [
+            "workspace.create.before",
+            "workspace.create.after",
+            "workspace.repos.added",
+            "workspace.destroy.before",
+            "workspace.destroy.after",
+            "workspace.operation.failed"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "before",
+            "after",
+            "failure"
+          ]
+        },
+        "operation": {
+          "enum": [
+            "create",
+            "add-repo",
+            "destroy"
+          ]
+        },
+        "task": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "slug": {
+              "type": "string",
+              "minLength": 1
+            },
+            "workspace_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "created_at": {
+              "type": "string",
+              "minLength": 1
+            },
+            "personal_prompt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Standing instructions snapshotted at task creation; distinct from executable prompt Hooks."
+            },
+            "parent_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Present only on child tasks (chora child create): the id of the parent task."
+            }
+          },
+          "required": [
+            "id",
+            "slug",
+            "workspace_name",
+            "created_at"
+          ],
+          "additionalProperties": false
+        },
+        "workspace": {
+          "type": "object",
+          "properties": {
+            "taskRoot": {
+              "type": "string",
+              "minLength": 1
+            },
+            "repos": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "addedRepos": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "taskRoot",
+            "repos",
+            "addedRepos"
+          ],
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "succeeded",
+                "failed"
+              ]
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "archiveRoot": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "diskReclaimed": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "error",
+            "archiveRoot",
+            "diskReclaimed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "eventId",
+        "event",
+        "phase",
+        "operation",
+        "task",
+        "workspace",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "runIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-f0-9-]{36}$"
+      }
+    },
+    "status": {
+      "enum": [
+        "prepared",
+        "dispatching",
+        "dispatched"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operationId": {
+      "type": "string",
+      "pattern": "^[a-f0-9-]{36}$"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "taskId",
+    "event",
+    "context",
+    "runIds",
+    "status",
+    "createdAt"
+  ],
+  "additionalProperties": false
+}

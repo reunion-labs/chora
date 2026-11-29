@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraPromptCommandResult",
+  "description": "Result of managing the workspace personal prompt (.chora/personal-prompt.md) that is snapshotted into new task AGENTS.md files.",
+  "type": "object",
+  "required": ["ok", "command", "data"],
+  "properties": {
+    "ok": { "const": true },
+    "command": { "enum": ["prompt show", "prompt set", "prompt clear"] },
+    "data": {
+      "type": "object",
+      "required": ["configPath", "configured", "prompt"],
+      "properties": {
+        "configPath": { "type": "string", "minLength": 1 },
+        "configured": { "type": "boolean" },
+        "prompt": { "type": "string", "description": "Normalized Markdown content; empty string when unconfigured." }
+      },
+      "additionalProperties": false
+    },
+    "loggedAt": { "type": "string" },
+    "logDir": { "type": "string" }
+  },
+  "additionalProperties": false
+}

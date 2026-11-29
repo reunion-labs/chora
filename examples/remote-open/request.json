@@ -1,0 +1,10 @@
+{
+  "protocolVersion": 1,
+  "requestId": "example-request-1",
+  "operation": "open-workspace",
+  "dryRun": true,
+  "app": { "id": "cmux-native-demo", "driverOptions": { "product": "cmux-native" } },
+  "target": { "id": "dev", "sshHost": "dev-main" },
+  "task": { "id": "example-id", "slug": "example", "displayName": "Example task", "remoteTaskRoot": "/home/developer/chora/tasks/task-example" },
+  "requiredBinding": { "host": "same", "cwd": "task-root", "nativeNewTerminal": true }
+}

@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraOpenCommandResult",
+  "type": "object",
+  "required": ["ok", "command", "data"],
+  "properties": {
+    "ok": { "const": true },
+    "command": { "const": "open" },
+    "data": {
+      "oneOf": [
+        { "$ref": "#/$defs/local" },
+        { "$ref": "#/$defs/ide" },
+        {
+          "allOf": [
+            { "$ref": "remote-open-data.schema.json" },
+            { "type": "object", "properties": { "status": { "enum": ["planned", "accepted-unverified", "verified"] } } }
+          ]
+        }
+      ]
+    },
+    "loggedAt": { "type": "string" },
+    "logDir": { "type": "string" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "local": {
+      "type": "object",
+      "required": [
+        "taskRoot",
+        "task",
+        "cwd",
+        "launchMode",
+        "terminal",
+        "requestedMode",
+        "actualMode",
+        "fallbackReason",
+        "agent",
+        "invocation",
+        "cmux",
+        "configPath",
+        "dryRun",
+        "launched",
+        "pid"
+      ],
+      "properties": {
+        "taskRoot": { "type": "string", "minLength": 1 },
+        "task": {
+          "type": "object",
+          "required": ["id", "slug", "workspaceName"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "slug": { "type": "string", "minLength": 1 },
+            "workspaceName": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "cwd": { "type": "string", "minLength": 1 },
+        "launchMode": { "enum": ["terminal-only", "agent"] },
+        "terminal": {
+          "type": "object",
+          "required": ["id", "source", "executable", "executablePath"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "source": { "enum": ["builtin", "custom"] },
+            "executable": { "type": "string", "minLength": 1 },
+            "executablePath": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "requestedMode": { "enum": ["tab", "window"] },
+        "actualMode": { "enum": ["tab", "window"] },
+        "fallbackReason": { "type": ["string", "null"] },
+        "agent": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["id", "executable", "executablePath"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "executable": { "type": "string", "minLength": 1 },
+                "executablePath": { "type": "string", "minLength": 1 }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "invocation": {
+          "type": "object",
+          "required": ["executable", "args", "cwd"],
+          "properties": {
+            "executable": { "type": "string", "minLength": 1 },
+            "args": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "cwd": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "cmux": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["command", "executablePath", "session", "workspace", "terminalHandle", "steps"],
+              "properties": {
+                "command": { "type": "string", "minLength": 1 },
+                "executablePath": { "type": "string", "minLength": 1 },
+                "session": { "type": ["string", "null"] },
+                "workspace": {
+                  "type": "object",
+                  "required": ["id", "name", "created"],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Empty only on a dry run that would have had to create the workspace, since the id does not exist yet; the planned focus and terminal argv embed that same empty id and are a plan, not a runnable command. Non-empty for a real launch and for a dry run against an existing workspace."
+                    },
+                    "name": { "type": "string", "minLength": 1 },
+                    "created": { "type": "boolean" }
+                  },
+                  "additionalProperties": false
+                },
+                "terminalHandle": { "type": ["string", "null"] },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["command", "ran", "status"],
+                    "properties": {
+                      "command": { "type": "array", "items": { "type": "string" } },
+                      "ran": { "type": "boolean" },
+                      "status": { "type": ["integer", "null"] }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "configPath": { "type": "string", "minLength": 1 },
+        "dryRun": { "type": "boolean" },
+        "launched": { "type": "boolean" },
+        "pid": { "type": ["integer", "null"] }
+      },
+      "additionalProperties": {
+        "description": "Section of a plugin terminal launcher, stored at that launcher's resultKey: null unless that launcher ran. Every loaded launcher plugin contributes one key; the section shape is defined by the plugin.",
+        "anyOf": [{ "type": "null" }, { "type": "object" }]
+      }
+    },
+    "ide": {
+      "type": "object",
+      "description": "In-session IDE open: accepted by the connected IDE over the terminal's own IPC channel, never GUI-verified.",
+      "required": [
+        "kind",
+        "schemaVersion",
+        "taskRoot",
+        "logicalTaskRoot",
+        "task",
+        "ide",
+        "workspaceFile",
+        "channel",
+        "remoteCli",
+        "invocation",
+        "status",
+        "dryRun",
+        "opened"
+      ],
+      "properties": {
+        "kind": { "const": "ide" },
+        "schemaVersion": { "const": 1 },
+        "taskRoot": { "type": "string", "minLength": 1, "description": "Canonical (realpath) task root." },
+        "logicalTaskRoot": { "type": "string", "minLength": 1 },
+        "task": {
+          "type": "object",
+          "required": ["id", "slug", "workspaceName"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "slug": { "type": "string", "minLength": 1 },
+            "workspaceName": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "ide": { "enum": ["cursor"] },
+        "workspaceFile": { "type": "string", "minLength": 1, "description": "Canonical realpath of the full multi-repo .code-workspace file handed to the IDE." },
+        "channel": {
+          "type": "object",
+          "required": ["state", "reason", "ipcHook", "authority", "termProgramVersion", "matched", "servers", "invalidInstalls", "versionProbe"],
+          "properties": {
+            "state": { "enum": ["available", "unavailable", "ambiguous"] },
+            "reason": {
+              "type": ["string", "null"],
+              "enum": [
+                null,
+                "no-ipc-hook",
+                "ipc-hook-not-a-socket",
+                "ipc-hook-wrong-owner",
+                "no-running-server",
+                "multiple-running-servers",
+                "session-version-not-running",
+                "remote-cli-missing",
+                "remote-cli-not-executable",
+                "node-missing",
+                "server-cli-missing",
+                "editor-verb-unsupported",
+                "version-probe-failed",
+                "cli-identity-mismatch"
+              ]
+            },
+            "ipcHook": { "type": ["string", "null"] },
+            "authority": { "type": ["string", "null"] },
+            "termProgramVersion": { "type": ["string", "null"] },
+            "matched": { "$ref": "#/$defs/ideServer" },
+            "servers": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ideServer" }
+            },
+            "invalidInstalls": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Canonical install dirs of same-user running server processes rejected because product.json is unreadable, not a JSON object, or its commit/version do not validate. They are reported for diagnosis and are never picked."
+            },
+            "versionProbe": {
+              "allOf": [{ "$ref": "#/$defs/ideVersionProbe" }],
+              "description": "Bounded evidence for the matched install's read-only --version probe. ran is false (status null, outputTail empty) whenever discovery stopped before executing it; cli-identity-mismatch and version-probe-failed keep the actual exit code and output tail."
+            }
+          },
+          "additionalProperties": false
+        },
+        "remoteCli": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["executablePath", "commit", "version", "editorVerb", "versionProbe"],
+              "properties": {
+                "executablePath": { "type": "string", "minLength": 1 },
+                "commit": { "type": "string", "minLength": 1 },
+                "version": { "type": "string", "minLength": 1 },
+                "editorVerb": { "type": "boolean" },
+                "versionProbe": { "$ref": "#/$defs/ideVersionProbe" }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "invocation": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["executable", "args", "cwd"],
+              "properties": {
+                "executable": { "type": "string", "minLength": 1 },
+                "args": { "type": "array", "items": { "type": "string" } },
+                "cwd": { "type": "null" }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "status": { "enum": ["planned", "accepted-unverified"] },
+        "dryRun": { "type": "boolean" },
+        "opened": { "const": false, "description": "The remote-cli acceptance is never GUI readback; a real desktop window opening is a separate manual verification." }
+      },
+      "additionalProperties": false
+    },
+    "ideServer": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["commit", "version", "installDir", "pids"],
+          "properties": {
+            "commit": { "type": "string", "minLength": 1 },
+            "version": { "type": "string", "minLength": 1 },
+            "installDir": { "type": "string", "minLength": 1 },
+            "pids": { "type": "array", "items": { "type": "integer" } }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ideVersionProbe": {
+      "type": "object",
+      "required": ["ran", "status", "outputTail"],
+      "properties": {
+        "ran": { "type": "boolean", "description": "False when discovery stopped before the probe ran (missing socket/server/CLI components); true once the probe was executed, including when it failed or reported a mismatched identity." },
+        "status": { "type": ["integer", "null"], "description": "Probe process exit status; an integer whenever the probe ran (the bundled runner maps a timeout to 124); null only when the probe did not run (ran:false) or a runner reports no exit status." },
+        "outputTail": { "type": "string", "description": "Bounded tail of the probe's combined stdout/stderr; empty string when the probe did not run." }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraBusinessRegistry",
+  "description": "Business registry defines repository checkout selections. It does not declare, filter or authorize lifecycle Hooks; Repo Hooks are read from included repository files after materialization.",
+  "type": "object",
+  "required": ["businesses"],
+  "$defs": {
+    "fullCheckout": {
+      "type": "object",
+      "description": "A business full checkout selects a full repo workspace. It uses worktree unless dangerously-cursor-source is explicitly selected.",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "full" }
+      },
+      "additionalProperties": false
+    },
+    "providerCheckout": {
+      "type": "object",
+      "description": "A checkout type supplied by a plugin (a checkout provider). `type` is the provider's type; the remaining members are validated by that provider when it is loaded.",
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "minLength": 1, "not": { "const": "full" } }
+      },
+      "additionalProperties": true
+    },
+    "checkout": {
+      "oneOf": [
+        { "$ref": "#/$defs/fullCheckout" },
+        { "$ref": "#/$defs/providerCheckout" }
+      ]
+    }
+  },
+  "properties": {
+    "businesses": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(?!\\.\\.?$)[A-Za-z0-9._-]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["repos"],
+        "properties": {
+          "repos": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^(?!\\.\\.?$)[A-Za-z0-9._-]+$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": ["checkout"],
+              "properties": {
+                "checkout": { "$ref": "#/$defs/checkout" }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

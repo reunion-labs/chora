@@ -1,0 +1,786 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraRemoveRepoCommandResult",
+  "description": "remove-repo result. Dry run (dryRun=true) changes nothing, does not take locks and has no doctor; it lists the plan and blockers of every target (hasBlock is true when execution would fail, requiresForce when at least one blocker is forceable). Execution (dryRun=false) has doctor. removedRepos are the repos removed or resumed by this call; alreadyRemovedRepos had a removed restore point and no manifest entry already (no-op). plan has one entry per removed repo, not for alreadyRemovedRepos. In a dry run, restorePoints lists an existing latest restore point (a resumable prepared/removing one, or the removed point of an already-removed repo) and a repo that would get a new point is absent. Fields other than the ones listed may be added later.",
+  "type": "object",
+  "required": [
+    "ok",
+    "command",
+    "data"
+  ],
+  "properties": {
+    "ok": {
+      "const": true
+    },
+    "command": {
+      "const": "remove-repo"
+    },
+    "data": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "taskRoot",
+            "task",
+            "workspaceFile",
+            "workspacePath",
+            "repos",
+            "restorePoints",
+            "force",
+            "removedRepos",
+            "alreadyRemovedRepos",
+            "plan",
+            "dryRun",
+            "doctor"
+          ],
+          "properties": {
+            "taskRoot": {
+              "type": "string",
+              "minLength": 1
+            },
+            "task": {
+              "type": "object",
+              "required": [
+                "id",
+                "slug",
+                "workspace_name",
+                "created_at"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "slug": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "workspace_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1
+                },
+                "created_at": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "personal_prompt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Workspace personal prompt snapshotted at task creation (may be absent for older tasks)."
+                },
+                "parent_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Present only on child tasks (chora child create): the id of the parent task."
+                }
+              },
+              "additionalProperties": false
+            },
+            "workspaceFile": {
+              "type": "string",
+              "pattern": "\\.code-workspace$"
+            },
+            "workspacePath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "repos": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "restorePoints": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "path",
+                  "state",
+                  "recovered"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "state": {
+                    "enum": [
+                      "prepared",
+                      "removing",
+                      "removed",
+                      "restoring",
+                      "restored",
+                      "discarded"
+                    ]
+                  },
+                  "recovered": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "force": {
+              "type": "boolean"
+            },
+            "removedRepos": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "alreadyRemovedRepos": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "plan": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "backend",
+                  "path",
+                  "checkout",
+                  "head",
+                  "taskBranch",
+                  "dirty",
+                  "discarded",
+                  "unpushed",
+                  "midGitState",
+                  "blockers",
+                  "snapshot",
+                  "bundle",
+                  "resume",
+                  "bundleCommits"
+                ],
+                "properties": {
+                  "backend": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "`worktree`, or the type of the checkout provider that owned the repository (for example the provider of a standalone clone)."
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "checkout": {
+                    "type": "object",
+                    "required": [
+                      "present"
+                    ],
+                    "properties": {
+                      "present": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "head": {
+                    "type": "object",
+                    "required": [
+                      "branch",
+                      "sha"
+                    ],
+                    "properties": {
+                      "branch": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "sha": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "taskBranch": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "sha"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sha": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "dirty": {
+                    "type": "object",
+                    "required": [
+                      "tracked",
+                      "untracked",
+                      "protectedIgnored"
+                    ],
+                    "properties": {
+                      "tracked": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "untracked": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "protectedIgnored": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "discarded": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "unpushed": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "sha",
+                        "subject"
+                      ],
+                      "properties": {
+                        "sha": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "subject": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "midGitState": {
+                    "type": "boolean"
+                  },
+                  "blockers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "reason",
+                        "forceable"
+                      ],
+                      "properties": {
+                        "reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Not forceable: not-a-git-checkout, git-status-failed, unmerged-entries, submodules-initialized, ignored-directory-unreadable, git-log-failed, git-mid-state. Forceable: tracked-changes, untracked-files, protected-ignored-files, unpushed-commits, stash-entries (standalone clones only)."
+                        },
+                        "forceable": {
+                          "type": "boolean"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "detail": {},
+                        "hint": {
+                          "type": "string",
+                          "description": "Optional advice for resolving the blocker."
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "snapshot": {
+                    "type": "boolean"
+                  },
+                  "bundle": {
+                    "type": "boolean"
+                  },
+                  "resume": {
+                    "enum": [
+                      "prepared",
+                      "removing",
+                      null
+                    ]
+                  },
+                  "bundleCommits": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Commits the restore point bundle holds: for a standalone clone the rev-list count of every commit the base lacks (stashes included with --force), for a worktree the unpushed commits, for a finished interrupted removal the old point's bundle.commits; 0 when no bundle is written."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "dryRun": {
+              "const": false
+            },
+            "doctor": {
+              "type": "object",
+              "required": [
+                "ok",
+                "health",
+                "operational",
+                "summary",
+                "task",
+                "checks"
+              ],
+              "properties": {
+                "ok": {
+                  "type": "boolean"
+                },
+                "health": {
+                  "enum": [
+                    "healthy",
+                    "degraded",
+                    "unhealthy"
+                  ]
+                },
+                "operational": {
+                  "type": "boolean"
+                },
+                "summary": {
+                  "type": "object",
+                  "required": [
+                    "pass",
+                    "drift",
+                    "repairable",
+                    "error"
+                  ],
+                  "properties": {
+                    "pass": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "drift": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "repairable": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "error": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "task": {
+                  "type": "object"
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "check",
+                      "ok",
+                      "state",
+                      "category"
+                    ],
+                    "properties": {
+                      "check": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "ok": {
+                        "type": "boolean"
+                      },
+                      "state": {
+                        "enum": [
+                          "pass",
+                          "drift",
+                          "repairable",
+                          "error"
+                        ]
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": [
+            "taskRoot",
+            "task",
+            "workspaceFile",
+            "workspacePath",
+            "repos",
+            "restorePoints",
+            "force",
+            "removedRepos",
+            "alreadyRemovedRepos",
+            "plan",
+            "dryRun",
+            "hasBlock",
+            "requiresForce"
+          ],
+          "properties": {
+            "taskRoot": {
+              "type": "string",
+              "minLength": 1
+            },
+            "task": {
+              "type": "object",
+              "required": [
+                "id",
+                "slug",
+                "workspace_name",
+                "created_at"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "slug": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "workspace_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1
+                },
+                "created_at": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "personal_prompt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Workspace personal prompt snapshotted at task creation (may be absent for older tasks)."
+                },
+                "parent_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Present only on child tasks (chora child create): the id of the parent task."
+                }
+              },
+              "additionalProperties": false
+            },
+            "workspaceFile": {
+              "type": "string",
+              "pattern": "\\.code-workspace$"
+            },
+            "workspacePath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "repos": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "restorePoints": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "path",
+                  "state",
+                  "recovered"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "state": {
+                    "enum": [
+                      "prepared",
+                      "removing",
+                      "removed",
+                      "restoring",
+                      "restored",
+                      "discarded"
+                    ]
+                  },
+                  "recovered": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "force": {
+              "type": "boolean"
+            },
+            "removedRepos": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "alreadyRemovedRepos": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "plan": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "backend",
+                  "path",
+                  "checkout",
+                  "head",
+                  "taskBranch",
+                  "dirty",
+                  "discarded",
+                  "unpushed",
+                  "midGitState",
+                  "blockers",
+                  "snapshot",
+                  "bundle",
+                  "resume",
+                  "bundleCommits"
+                ],
+                "properties": {
+                  "backend": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "`worktree`, or the type of the checkout provider that owned the repository (for example the provider of a standalone clone)."
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "checkout": {
+                    "type": "object",
+                    "required": [
+                      "present"
+                    ],
+                    "properties": {
+                      "present": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "head": {
+                    "type": "object",
+                    "required": [
+                      "branch",
+                      "sha"
+                    ],
+                    "properties": {
+                      "branch": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "sha": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "taskBranch": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "sha"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sha": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "dirty": {
+                    "type": "object",
+                    "required": [
+                      "tracked",
+                      "untracked",
+                      "protectedIgnored"
+                    ],
+                    "properties": {
+                      "tracked": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "untracked": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "protectedIgnored": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "discarded": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "unpushed": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "sha",
+                        "subject"
+                      ],
+                      "properties": {
+                        "sha": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "subject": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "midGitState": {
+                    "type": "boolean"
+                  },
+                  "blockers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "reason",
+                        "forceable"
+                      ],
+                      "properties": {
+                        "reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Not forceable: not-a-git-checkout, git-status-failed, unmerged-entries, submodules-initialized, ignored-directory-unreadable, git-log-failed, git-mid-state. Forceable: tracked-changes, untracked-files, protected-ignored-files, unpushed-commits, stash-entries (standalone clones only)."
+                        },
+                        "forceable": {
+                          "type": "boolean"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "detail": {},
+                        "hint": {
+                          "type": "string",
+                          "description": "Optional advice for resolving the blocker."
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "snapshot": {
+                    "type": "boolean"
+                  },
+                  "bundle": {
+                    "type": "boolean"
+                  },
+                  "resume": {
+                    "enum": [
+                      "prepared",
+                      "removing",
+                      null
+                    ]
+                  },
+                  "bundleCommits": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Commits the restore point bundle holds: for a standalone clone the rev-list count of every commit the base lacks (stashes included with --force), for a worktree the unpushed commits, for a finished interrupted removal the old point's bundle.commits; 0 when no bundle is written."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "dryRun": {
+              "const": true
+            },
+            "hasBlock": {
+              "type": "boolean"
+            },
+            "requiresForce": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    }
+  }
+}

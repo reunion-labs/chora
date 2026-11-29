@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lifecycle Hook event summary or preparation/dispatch error",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "pattern": "^[a-f0-9-]{36}$"
+        },
+        "event": {
+          "enum": [
+            "workspace.create.before",
+            "workspace.create.after",
+            "workspace.repos.added",
+            "workspace.destroy.before",
+            "workspace.destroy.after",
+            "workspace.operation.failed"
+          ]
+        },
+        "runIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9-]{36}$"
+          }
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-f0-9-]{36}$"
+              },
+              "hookId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "enum": [
+                  "prepared",
+                  "queued",
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "timed-out",
+                  "unknown",
+                  "disabled",
+                  "abandoned",
+                  "handed-off"
+                ]
+              },
+              "mode": {
+                "enum": [
+                  "sync",
+                  "async"
+                ]
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "hookId",
+              "status",
+              "mode",
+              "error"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "veto": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "eventId",
+        "event",
+        "runIds",
+        "runs",
+        "veto"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event": {
+          "enum": [
+            "workspace.create.before",
+            "workspace.create.after",
+            "workspace.repos.added",
+            "workspace.destroy.before",
+            "workspace.destroy.after",
+            "workspace.operation.failed"
+          ]
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "event",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

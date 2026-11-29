@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "repo-pull-result.schema.json",
+  "title": "Chora repo pull result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repos", "summary"],
+  "properties": {
+    "repos": {
+      "type": "array",
+      "description": "Per-repo pull outcome, sorted by repo name.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repo", "localPull", "mirrorFetch"],
+        "properties": {
+          "repo": { "type": "string" },
+          "localPull": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "reason", "localPath", "branch", "upstream", "before", "after", "stderr"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["pulled", "skipped", "failed"]
+              },
+              "reason": {
+                "type": ["string", "null"],
+                "enum": [
+                  null,
+                  "no-local-path",
+                  "not-git-worktree",
+                  "detached",
+                  "no-upstream",
+                  "dirty",
+                  "fetch-failed",
+                  "non-ff"
+                ]
+              },
+              "localPath": { "type": ["string", "null"] },
+              "branch": { "type": ["string", "null"] },
+              "upstream": { "type": ["string", "null"] },
+              "before": { "type": ["string", "null"] },
+              "after": { "type": ["string", "null"] },
+              "stderr": { "type": ["string", "null"] }
+            }
+          },
+          "mirrorFetch": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "mirror", "lastFetchAt", "error"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["fetched", "fresh", "stale-fetch-failed", "initialized", "failed"]
+              },
+              "mirror": { "type": ["string", "null"] },
+              "lastFetchAt": { "type": ["string", "null"] },
+              "error": {
+                "type": ["object", "null"],
+                "additionalProperties": false,
+                "required": ["code", "message"],
+                "properties": {
+                  "code": { "type": "string" },
+                  "message": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "localPulled", "localSkipped", "localFailed", "mirrorFetched", "mirrorFailed"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "localPulled": { "type": "integer", "minimum": 0 },
+        "localSkipped": { "type": "integer", "minimum": 0 },
+        "localFailed": { "type": "integer", "minimum": 0 },
+        "mirrorFetched": { "type": "integer", "minimum": 0 },
+        "mirrorFailed": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

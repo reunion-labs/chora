@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable Corepack
+        run: corepack enable
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Validate
+        run: pnpm validate
+      - name: Check packed files
+        run: |
+          # `validate` already built dist/; without --ignore-scripts, `prepack` rebuilds and its
+          # output would be mixed into the JSON on stdout.
+          npm pack --dry-run --json --ignore-scripts > pack.json
+          node -e '
+            const fs = require("node:fs");
+            const [pack] = JSON.parse(fs.readFileSync("pack.json", "utf8"));
+            const allowed = [
+              /^package\.json$/,
+              /^README\.md$/,
+              /^LICENSE$/,
+              /^dist\//,
+              /^docs\/json-schemas\//,
+              /^scripts\/postinstall\.mjs$/,
+              /^skills\/chora\//,
+            ];
+            const bad = pack.files
+              .map((file) => file.path)
+              .filter((path) => !allowed.some((re) => re.test(path)));
+            if (bad.length > 0) {
+              console.error("Unexpected files in package:\n" + bad.join("\n"));
+              process.exit(1);
+            }
+            console.log("Packed " + pack.files.length + " files; all allowed.");
+          '
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # The gitleaks CLI, pinned and checksum-verified: gitleaks-action needs a paid licence
+      # for organisation repositories.
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: 8.28.0
+          GITLEAKS_SHA256: a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+      - name: Scan history for secrets
+        run: gitleaks detect --source . --redact --verbose --no-banner

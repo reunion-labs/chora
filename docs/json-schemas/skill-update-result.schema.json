@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "skill-update-result.schema.json",
+  "title": "Chora skill update result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skill", "command", "dryRun", "updated"],
+  "properties": {
+    "skill": {
+      "type": "string",
+      "description": "Updated skill name"
+    },
+    "command": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Underlying packaged skills command used for the targeted update"
+    },
+    "dryRun": {
+      "type": "boolean",
+      "description": "True when --dry-run was used"
+    },
+    "updated": {
+      "type": "boolean",
+      "description": "True when the skills CLI completed successfully"
+    },
+    "stdout": {
+      "type": "string"
+    },
+    "stderr": {
+      "type": "string"
+    }
+  }
+}

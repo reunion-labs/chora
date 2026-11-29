@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraBusinessAddCommandResult",
+  "description": "Business registration changes checkout selection metadata. It does not run or authorize lifecycle Hooks; workspace start/add-repo emits their events separately.",
+  "type": "object",
+  "required": ["ok", "command", "data"],
+  "properties": {
+    "ok": { "const": true },
+    "command": { "const": "business add" },
+    "data": {
+      "type": "object",
+      "required": ["business", "repo", "checkout"],
+      "properties": {
+        "business": { "type": "string", "minLength": 1 },
+        "repo": { "type": "string", "minLength": 1 },
+        "checkout": { "$ref": "business-registry.schema.json#/$defs/checkout" }
+      },
+      "additionalProperties": false
+    },
+    "loggedAt": { "type": "string" },
+    "logDir": { "type": "string" }
+  },
+  "additionalProperties": false
+}

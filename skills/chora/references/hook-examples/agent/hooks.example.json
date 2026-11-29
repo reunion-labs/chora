@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "hooks": [
+    {
+      "id": "closeout",
+      "type": "prompt",
+      "prompt_file": "prompts/closeout.md",
+      "events": ["workspace.destroy.before"],
+      "enabled": false,
+      "mode": "sync",
+      "executor": "runner",
+      "runner": "coding",
+      "cwd": "snapshot",
+      "timeout_ms": 1800000,
+      "on_failure": "block"
+    }
+  ]
+}

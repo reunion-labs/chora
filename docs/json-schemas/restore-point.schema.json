@@ -1,0 +1,585 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraRestorePoint",
+  "description": "context/restore-points/<repo>/<id>/restore-point.json, written by remove-repo and read by restore-repo. Not meant to be edited by hand. A point is built in .staging-<id> and renamed into place, so a readable point is complete. The newest point (largest id) of a repo is the one commands act on.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "taskId",
+    "repo",
+    "state",
+    "createdAt",
+    "removedAt",
+    "restoredAt",
+    "discardedAt",
+    "force",
+    "backend",
+    "manifestEntry",
+    "checkout",
+    "head",
+    "branches",
+    "bundle",
+    "snapshot",
+    "status",
+    "discarded",
+    "trashPath",
+    "stashes",
+    "sparseCheckout"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^\\d{8}T\\d{9}Z-[0-9a-f]{8}$"
+    },
+    "taskId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "state": {
+      "enum": [
+        "prepared",
+        "removing",
+        "removed",
+        "restoring",
+        "restored",
+        "discarded"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "removedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "restoredAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "discardedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "force": {
+      "type": "boolean"
+    },
+    "backend": {
+      "type": "string",
+      "minLength": 1,
+      "description": "`worktree`, or the type of the checkout provider that owned the repository (for example the provider of a standalone clone)."
+    },
+    "manifestEntry": {
+      "type": "object",
+      "required": [
+        "source",
+        "cache",
+        "path",
+        "base_ref",
+        "base_ref_resolved_sha",
+        "task_branch",
+        "read_only",
+        "runtime",
+        "fetch"
+      ],
+      "properties": {
+        "source": {
+          "type": "object",
+          "required": [
+            "canonical",
+            "value",
+            "type",
+            "preference",
+            "git_url",
+            "local_path"
+          ],
+          "properties": {
+            "canonical": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "local_path",
+                "git_url"
+              ]
+            },
+            "preference": {
+              "enum": [
+                "local-first",
+                "git-url-first"
+              ]
+            },
+            "git_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "local_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "cache": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^repos/(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[.]|/|$))(?![^/]*[.](?:/|$))(?![.][.]?(?:$|/))[A-Za-z0-9._-]+(?:/(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:[.]|/|$))(?![^/]*[.](?:/|$))(?![.][.]?(?:$|/))[A-Za-z0-9._-]+)*$"
+        },
+        "base_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base_ref_resolved_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "task_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "read_only": {
+          "type": "boolean"
+        },
+        "runtime": {
+          "type": "object",
+          "required": [
+            "checkout",
+            "materialization"
+          ],
+          "properties": {
+            "checkout": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "`full` or the type of a checkout provider."
+                }
+              },
+              "additionalProperties": true
+            },
+            "materialization": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "`worktree`, `dangerously-cursor-source` or the materialization type of a checkout provider."
+                },
+                "cursor_only": {
+                  "type": "boolean"
+                },
+                "source_path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "branch_status": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "reason",
+                    "message",
+                    "current_branch",
+                    "task_branch",
+                    "base_ref",
+                    "base_ref_resolved_sha",
+                    "dirty"
+                  ],
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "switched",
+                        "skipped"
+                      ]
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "current_branch": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "task_branch": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "base_ref": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "base_ref_resolved_sha": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "dirty": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": true
+            },
+            "businesses": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "checkout": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "full"
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "materialization": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "worktree",
+                          "dangerously-cursor-source"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "materialization": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "dangerously-cursor-source"
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "checkout": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "full"
+                      }
+                    }
+                  },
+                  "materialization": {
+                    "type": "object",
+                    "required": [
+                      "cursor_only",
+                      "source_path"
+                    ],
+                    "properties": {
+                      "cursor_only": {
+                        "const": true
+                      },
+                      "source_path": {}
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": true
+        },
+        "fetch": {
+          "type": "object",
+          "required": [
+            "last_at",
+            "last_status"
+          ],
+          "properties": {
+            "last_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "last_status": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "description": "The repo's entry in context/manifest.yaml, as it was when removed; restore-repo writes it back unchanged (same shape as one value of manifest.schema.json repos)."
+    },
+    "checkout": {
+      "type": "object",
+      "required": [
+        "path",
+        "present"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "present": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "head": {
+      "type": "object",
+      "required": [
+        "branch",
+        "sha"
+      ],
+      "properties": {
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Checked-out branch; null when HEAD was detached or the checkout was absent."
+        },
+        "sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "branches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "sha"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "Worktree: the task branch when it existed. Standalone clone: every local branch of the clone."
+    },
+    "bundle": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "file",
+            "refs",
+            "commits"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))",
+              "description": "Relative to the restore point directory: not absolute and without .. segments."
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "commits": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "Git bundle of commits the point must hold; null when there are none. Worktree: the unpushed commits. Standalone clone: every commit that is neither the base commit nor on origin/<base_ref>, pushed or not (plus stashes with --force)."
+    },
+    "snapshot": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "indexPatch",
+            "worktreePatch",
+            "files",
+            "intentToAdd"
+          ],
+          "properties": {
+            "indexPatch": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))",
+                  "description": "Relative to the restore point directory: not absolute and without .. segments."
+                }
+              ]
+            },
+            "worktreePatch": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))",
+                  "description": "Relative to the restore point directory: not absolute and without .. segments."
+                }
+              ]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Untracked and protected ignored files copied to snapshot/files/<path>."
+            },
+            "intentToAdd": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Paths added with git add -N, which the index patch does not carry."
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "Uncommitted work kept by --force; null when none."
+    },
+    "status": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "git status --porcelain=v1 entries (without ignored ones) at removal, as '<XY> <path>'."
+    },
+    "discarded": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Build and cache artifacts that were deleted with the checkout."
+    },
+    "trashPath": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Task-relative directory the checkout was renamed to while being deleted."
+    },
+    "stashes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sha",
+          "message"
+        ],
+        "properties": {
+          "sha": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "Standalone clone, with --force: the clone's stash entries in git stash list order (newest first), carried in repo.bundle and put back with git stash store. Empty otherwise."
+    },
+    "sparseCheckout": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Standalone clone: content of the clone's info/sparse-checkout, replayed at restore; null when there was none."
+    }
+  },
+  "additionalProperties": false
+}

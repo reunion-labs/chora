@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "update-result.schema.json",
+  "title": "Chora update command result",
+  "type": "object",
+  "required": ["ok", "command", "data"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "const": true },
+    "command": { "enum": ["update status", "update check", "update apply", "update recover", "update config"] },
+    "data": {
+      "type": "object",
+      "required": ["schemaVersion", "supported", "reason", "hint", "enabled", "phase", "dryRun"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "supported": { "type": "boolean" },
+        "reason": { "type": "string" },
+        "hint": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "configuredEnabled": { "type": "boolean" },
+        "requestedEnabled": { "type": "boolean" },
+        "dryRun": { "type": "boolean" },
+        "phase": { "enum": ["unsupported", "idle", "disabled", "planned", "backoff", "busy", "available", "current", "updated", "failed"] },
+        "policy": { "enum": ["same-major-stable", "explicit-version"] },
+        "requestedVersion": { "type": ["string", "null"] },
+        "targetVersion": { "type": "string" },
+        "bootstrapVersion": { "type": "string" },
+        "activeVersion": { "type": "string", "description": "Selected package version; omitted when its package.json is missing or malformed." },
+        "executionRoot": { "type": "string", "description": "Current selected activation root for subsequent normal CLI processes; it may differ from this control process." },
+        "runningRoot": { "type": "string", "description": "Package root containing the updater code executing this result." },
+        "runningVersion": { "type": "string", "description": "Package version of runningRoot." },
+        "locked": { "type": "boolean", "description": "Lock presence sampled after releasing the operation's own lock; busy indicates another owner." },
+        "statePath": { "type": "string" },
+        "logPath": { "type": "string" },
+        "installation": { "$ref": "#/$defs/installation" },
+        "state": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/state" }] }
+      }
+    }
+  },
+  "$defs": {
+    "skill": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "target", "digest"],
+      "properties": {
+        "name": { "enum": ["chora"] },
+        "target": { "type": "string" },
+        "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "installation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "root", "prefix", "home", "node", "bootstrapVersion", "cliOnly", "skills", "source"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "root": { "type": "string" }, "prefix": { "type": "string" }, "home": { "type": "string" }, "node": { "type": "string" },
+        "bootstrapVersion": { "type": "string" }, "cliOnly": { "type": "boolean" },
+        "skills": { "type": "array", "items": { "$ref": "#/$defs/skill" } },
+        "customSkills": { "type": "array", "items": { "$ref": "#/$defs/skill" }, "description": "Explicitly installed custom digests for safe later bundled restore; not managed ownership or automatic-update targets." },
+        "source": {
+          "type": "object", "additionalProperties": false, "required": ["resolved", "integrity"],
+          "properties": { "resolved": { "type": "string" }, "integrity": { "type": "string" } }
+        }
+      }
+    },
+    "state": {
+      "type": "object", "additionalProperties": false,
+      "required": ["phase", "checkedAt", "failures", "retryAfter"],
+      "properties": {
+        "phase": { "enum": ["checking", "installing", "ready", "updated", "current", "failed"] },
+        "checkedAt": { "type": "number" }, "failures": { "type": "integer", "minimum": 0 }, "retryAfter": { "type": "number" },
+        "targetVersion": { "type": "string" }, "previousRoot": { "type": "string" }, "nextRoot": { "type": "string" }, "error": { "type": "string" },
+        "nextSkills": { "type": "array", "items": { "$ref": "#/$defs/skill" } },
+        "previousSkills": { "type": "array", "items": { "$ref": "#/$defs/skill" } },
+        "runtimeDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "Digest of the dist directory of nextRoot." },
+        "bundledRuntimeDigest": {
+          "type": "object", "additionalProperties": false, "required": ["nextRoot", "digest"],
+          "properties": { "nextRoot": { "type": "string" }, "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" } },
+          "description": "Full-runtime digest (dist plus every bundleDependencies package under node_modules) of the generation nextRoot. runtimeDigest stays the dist-only digest that earlier releases compare."
+        }
+      }
+    }
+  }
+}

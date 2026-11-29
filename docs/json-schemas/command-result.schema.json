@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChoraCommandResult",
+  "description": "Envelope written to stdout (ok=true) or stderr (ok=false). Also persisted to context/runs/chora-<command>-<timestamp>/command-result.json, with a line in context/runs/index.jsonl (run-index-entry.schema.json), for task-scoped commands that change the task; read-only commands, Hook commands and successful dry runs persist nothing unless --log-dir is given. DEPS_REMOVED is an explicit migration error (exit 1).",
+  "type": "object",
+  "required": [
+    "ok",
+    "command"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "command": {
+      "type": "string"
+    },
+    "data": {
+      "description": "Command payload. Most commands return an object; ls, cache inspect, cache gc, and other list-style commands return an array. Consumers should not assume a single shape.",
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "loggedAt": {
+      "description": "ISO 8601 timestamp captured at the moment the command result was written to disk. Present only in command-result.json on-disk copies, never in the stdout/stderr envelope.",
+      "type": "string"
+    },
+    "logDir": {
+      "description": "Absolute path of the command log directory. Present only in command-result.json on-disk copies.",
+      "type": "string"
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "description": "Stable error code. See docs/cli-contract.md for the code-to-exit-code mapping.",
+          "type": "string",
+          "enum": [
+            "VALIDATION_ERROR",
+            "UPDATE_FAILED",
+            "BLOCKING_STATE",
+            "REMOTE_NEEDS_USER_ACTION",
+            "REMOTE_UNSUPPORTED",
+            "NODE_UNSUPPORTED",
+            "CONFIG_ERROR",
+            "GIT_CACHE_ERROR",
+            "UNEXPECTED_ERROR",
+            "DEPS_REMOVED",
+            "HOOK_CONFIRMATION_REQUIRED"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "details": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}
